@@ -27,7 +27,7 @@ anthropic = ["anthropic>=2.14"]
 bedrock = ["anthropic[bedrock]>=2.14"]
 # AWS services (Transcribe, S3, DynamoDB): only needed in the cloud or with an AWS account.
 aws = [
-    "boto3>=1.35",
+    "boto3>=1.44.13",
 ]
 # MCP server: lets AI assistants use PaperTrail as a tool (docs/MCP.md)
 mcp = ["mcp>=2.3,<3"]
