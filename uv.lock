@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -1644,7 +1644,7 @@ provides-extras = ["anthropic", "bedrock", "aws", "mcp"]
 [package.metadata.requires-dev]
 dev = [
     { name = "botocore", extras = ["crt"], specifier = ">=1.44.12" },
-    { name = "moto", extras = ["dynamodb", "s3", "sqs", "ssm"], specifier = ">=5.0" },
+    { name = "moto", extras = ["dynamodb", "s3", "sqs", "ssm"], specifier = ">=5.2.6" },
     { name = "pre-commit", specifier = ">=4.0" },
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-cov", specifier = ">=6.0" },
