@@ -9,7 +9,7 @@ registered with SEBI, and it flags statements that official SEBI rules and guida
 red flags, such as "guaranteed returns".
 
 > **Live demo:** [w5fnwkmfr6.execute-api.ap-southeast-2.amazonaws.com](https://w5fnwkmfr6.execute-api.ap-southeast-2.amazonaws.com/) · API docs: [/api/docs](https://w5fnwkmfr6.execute-api.ap-southeast-2.amazonaws.com/api/docs)
-> **Status:** All 14 parts complete. The full pipeline (claims → evidence → verdicts → SEBI rulebook → report) runs on AWS Lambda with free open models on Groq. See the [roadmap](docs/ROADMAP.md).
+> **Status:** Live, checked daily ([live check](.github/workflows/live-check.yml)).
 > The demo uses a labelled offline evidence set, so web results are illustrative.
 
 > **Not financial advice.** PaperTrail assesses *claims*, never *people*. A verdict of "no
@@ -58,6 +58,10 @@ flowchart LR
     SSM[(SSM Parameter Store<br/>encrypted keys)] -.-> API & W & LJ
     W -.->|traces| LF[Langfuse<br/>optional]
 ```
+
+It runs in AWS Sydney (`ap-southeast-2`) because the AWS Free plan account it was built on is fixed
+to that region ([ADR-016](docs/adr/016-serverless-aws-on-free-tier.md)); Mumbai would be the
+choice for production users in India.
 
 The browser never waits on the AI: the API queues a job, a worker runs the agent, and the app
 checks back for results. Everything is pay-per-use (about $0 when idle) and deployed by GitHub

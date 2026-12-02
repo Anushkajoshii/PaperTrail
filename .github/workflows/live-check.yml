@@ -1,0 +1,28 @@
+name: Live check
+
+# Once a day, check that the live site and API answer. A failure shows as a red run and an email
+# to the repository owner. Read-only: it submits nothing.
+on:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    if: vars.APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Web app and API answer
+        run: |
+          set -euo pipefail
+          url="${{ vars.APP_URL }}"
+          for path in / /api/health /api/rulebook; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done
+          curl -s --max-time 30 "$url/api/health" | python3 -c "import json,sys; h=json.load(sys.stdin); print(h); assert h['status']=='ok'"

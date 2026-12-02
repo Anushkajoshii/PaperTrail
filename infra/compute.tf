@@ -125,3 +125,26 @@ resource "aws_lambda_permission" "apigw" {
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/*/*"
 }
+
+# Warm-up: one no-op invocation every 10 minutes, 08:30–20:20 IST (03:00–14:50 UTC), Monday to
+# Friday, so visitors rarely hit a cold start. About 1,600 invocations a month: within the free
+# tier.
+resource "aws_cloudwatch_event_rule" "api_warmup" {
+  name                = "${local.name}-api-warmup"
+  description         = "Keep one API instance warm during Indian working hours"
+  schedule_expression = "cron(0/10 3-14 ? * MON-FRI *)"
+}
+
+resource "aws_cloudwatch_event_target" "api_warmup" {
+  rule  = aws_cloudwatch_event_rule.api_warmup.name
+  arn   = aws_lambda_function.api.arn
+  input = jsonencode({ warmup = true })
+}
+
+resource "aws_lambda_permission" "api_warmup" {
+  statement_id  = "AllowWarmupSchedule"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.api.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.api_warmup.arn
+}
