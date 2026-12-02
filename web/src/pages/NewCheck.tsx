@@ -167,7 +167,7 @@ export function NewCheck() {
                 >
                   <Upload className="h-7 w-7 text-brand-600" aria-hidden="true" />
                   <span className="font-medium">{file ? file.name : "Choose a file"}</span>
-                  <span className="text-xs text-slate-500">Subtitles (.srt, .vtt) or a transcript (.txt). Audio and video need cloud transcription.</span>
+                  <span className="text-xs text-slate-500">Audio or video up to 4 MB (a few minutes), subtitles (.srt, .vtt) or a transcript (.txt).</span>
                 </button>
                 <input
                   ref={fileInput}

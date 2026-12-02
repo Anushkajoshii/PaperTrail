@@ -55,8 +55,10 @@ Being honest about limits is part of the product. The app shows this list too.
     be marked "supported", and guaranteed-return promises "contradicted"
     ([model comparison](../evals/reports/model-comparison.md)). Free-tier rate limits make busy
     moments slower.
-21. **Uploads are limited in the deployed version.** Files over 4 MB are rejected, because of
-    Lambda's request size limit, and audio or video transcription has not been tested on the
-    deployed account yet. Subtitles (.srt/.vtt) and pasted text work.
+21. **Uploads are limited to 4 MB in the deployed version** because of Lambda's request size
+    limit: a few minutes of compressed audio. Speech is transcribed by Whisper on Groq's free
+    tier, because the AWS Free plan account blocks Amazon Transcribe. Whisper handles Hindi and
+    English well, but Hinglish can come back in Devanagari with misheard words, so quotes may not
+    match the creator's exact spelling. Subtitles (.srt/.vtt) and pasted text avoid this.
 22. **It is not financial advice.** It never recommends buying or selling anything, and creator
     comparisons are not recommendations.

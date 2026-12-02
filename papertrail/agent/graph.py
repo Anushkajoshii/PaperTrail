@@ -60,6 +60,7 @@ from papertrail.tools.search_budget import evidence_mode
 from papertrail.tools.transcribe import (
     SUPPORTED_TEXT,
     AwsTranscriber,
+    GroqWhisperTranscriber,
     TranscriptionError,
     transcript_from_text_file,
 )
@@ -83,7 +84,7 @@ class AgentDeps:
     search: SearchProvider
     fetcher: PageFetcher | None = None
     registry: Registry | None = None
-    transcriber: AwsTranscriber | None = None
+    transcriber: AwsTranscriber | GroqWhisperTranscriber | None = None
     read_upload: Callable[[str], str] | None = None  # upload key -> text (subtitles/transcripts)
     settings: Settings = field(default_factory=get_settings)
     today: date = field(default_factory=date.today)

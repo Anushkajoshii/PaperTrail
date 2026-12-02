@@ -1,13 +1,16 @@
 import io
 import json
 
+import httpx
 import pytest
 
 from papertrail.config import Settings
 from papertrail.models import Language
 from papertrail.tools.transcribe import (
     AwsTranscriber,
+    GroqWhisperTranscriber,
     TranscriptionError,
+    get_transcriber,
     media_format_for,
     parse_subtitles,
     parse_transcribe_output,
@@ -177,3 +180,57 @@ def test_aws_transcriber_failure_and_timeout():
 def test_transcriber_without_bucket_explains_local_alternative():
     with pytest.raises(TranscriptionError, match=r"\.srt/\.vtt/\.txt"):
         AwsTranscriber.from_settings(Settings(_env_file=None))
+
+
+# --- Groq Whisper --------------------------------------------------------------------------
+
+
+def _whisper(handler):
+    return GroqWhisperTranscriber(
+        httpx.Client(transport=httpx.MockTransport(handler)),
+        "https://api.groq.com/openai/v1",
+        read_bytes=lambda key: b"audio-bytes",
+    )
+
+
+def test_groq_whisper_returns_text_segments_and_language():
+    seen = {}
+
+    def handler(request):
+        seen["url"] = str(request.url)
+        seen["body"] = request.content
+        return httpx.Response(
+            200,
+            json={
+                "language": "hindi",
+                "text": " Tata Motors ka target 1500 hai, March tak pakka jayega. ",
+                "segments": [
+                    {"start": 0.0, "end": 2.5, "text": " Tata Motors ka target 1500 hai,"},
+                    {"start": 2.5, "end": 4.0, "text": " March tak pakka jayega."},
+                ],
+            },
+        )
+
+    t = _whisper(handler).transcribe("uploads/abc.m4a")
+    assert seen["url"].endswith("/audio/transcriptions")
+    assert b"whisper-large-v3" in seen["body"] and b"audio-bytes" in seen["body"]
+    assert t.text == "Tata Motors ka target 1500 hai, March tak pakka jayega."
+    assert [s.end_seconds for s in t.segments] == [2.5, 4.0]
+    assert t.source == "groq_whisper" and t.detected_language_code == "hindi"
+
+
+def test_groq_whisper_errors_are_clear():
+    with pytest.raises(TranscriptionError, match="Groq HTTP 429"):
+        _whisper(lambda r: httpx.Response(429)).transcribe("uploads/abc.mp3")
+    with pytest.raises(TranscriptionError, match="No speech"):
+        _whisper(lambda r: httpx.Response(200, json={"text": "  "})).transcribe("uploads/a.mp3")
+    with pytest.raises(TranscriptionError, match="Unsupported"):
+        _whisper(lambda r: httpx.Response(200)).transcribe("uploads/a.exe")
+
+
+def test_transcriber_choice():
+    groq = Settings(_env_file=None, groq_api_key="gsk_test_not_real", media_bucket="b")
+    assert isinstance(get_transcriber(groq, lambda k: b""), GroqWhisperTranscriber)
+    aws_only = Settings(_env_file=None, media_bucket="b", aws_region="ap-southeast-2")
+    assert isinstance(get_transcriber(aws_only, None), AwsTranscriber)
+    assert get_transcriber(Settings(_env_file=None), None) is None

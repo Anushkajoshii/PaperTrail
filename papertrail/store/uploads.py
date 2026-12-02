@@ -24,6 +24,7 @@ class UploadError(ValueError):
 class UploadStorage(Protocol):
     def save(self, filename: str, data: bytes) -> str: ...
     def read_text(self, key: str) -> str: ...
+    def read_bytes(self, key: str) -> bytes: ...
 
 
 def safe_extension(filename: str) -> str:
@@ -66,8 +67,11 @@ class LocalUploadStorage:
         return key
 
     def read_text(self, key: str) -> str:
+        return self.read_bytes(key).decode("utf-8")
+
+    def read_bytes(self, key: str) -> bytes:
         name = Path(key).name  # never trust a path; only the generated file name is used
-        return (self._dir / name).read_text(encoding="utf-8")
+        return (self._dir / name).read_bytes()
 
 
 class S3UploadStorage:
@@ -82,10 +86,12 @@ class S3UploadStorage:
         return key
 
     def read_text(self, key: str) -> str:
+        return self.read_bytes(key).decode("utf-8")
+
+    def read_bytes(self, key: str) -> bytes:
         if not _KEY.match(key):
             raise UploadError("Unknown upload")
-        obj = self._s3.get_object(Bucket=self._bucket, Key=key)
-        return obj["Body"].read().decode("utf-8")
+        return self._s3.get_object(Bucket=self._bucket, Key=key)["Body"].read()
 
 
 def get_upload_storage(settings) -> UploadStorage:

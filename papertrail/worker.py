@@ -28,6 +28,7 @@ from papertrail.store import (
     get_upload_storage,
 )
 from papertrail.store.uploads import UploadStorage
+from papertrail.tools.transcribe import get_transcriber
 
 log = logging.getLogger("papertrail.worker")
 
@@ -36,7 +37,11 @@ DepsFactory = Callable[..., AgentDeps]
 
 def default_deps_factory(settings: Settings, uploads: UploadStorage) -> DepsFactory:
     def make(**overrides) -> AgentDeps:
-        return AgentDeps.from_settings(settings, read_upload=uploads.read_text, **overrides)
+        base = {
+            "read_upload": uploads.read_text,
+            "transcriber": get_transcriber(settings, getattr(uploads, "read_bytes", None)),
+        }
+        return AgentDeps.from_settings(settings, **(base | overrides))
 
     return make
 
