@@ -25,3 +25,4 @@ New ADRs copy [000-template.md](000-template.md).
 | [018](018-ledger-and-profiles-without-a-score.md) | Claim Ledger settled by rules, and creator profiles without a single score | Accepted |
 | [019](019-golden-set-v2-and-model-comparison.md) | Golden set v2 and a model comparison, without tuning on the test set | Accepted |
 | [020](020-private-by-default.md) | Checks are private by default; public records need a list or an approval | Accepted |
+| [021](021-whisper-on-groq-for-speech.md) | Speech to text with Whisper on Groq, because the AWS Free plan blocks Transcribe | Accepted |

@@ -48,7 +48,7 @@ flowchart LR
     API -->|queue job| Q[[SQS]]
     Q --> W[Worker Lambda<br/>LangGraph agent]
     Q -.->|3 failures| DLQ[[Dead-letter queue]]
-    W --> T[Amazon Transcribe<br/>hi-IN / en-IN]
+    W --> T[Speech to text<br/>Whisper on Groq]
     W --> LLM[LLM: Groq free tier<br/>gpt-oss 20b / 120b]
     W --> S[Search + safe page fetch]
     W --> R[SEBI register +<br/>rulebook rules]
@@ -131,7 +131,7 @@ about $0 when idle. Step by step, with a cost table: [docs/DEPLOY.md](docs/DEPLO
 | Agent | LangGraph |
 | LLM | Pluggable: Groq free tier (gpt-oss) deployed, Claude via Anthropic or Bedrock, offline mock for tests |
 | Structured output | Pydantic |
-| Speech to text | Amazon Transcribe (hi-IN, en-IN) |
+| Speech to text | Whisper (`whisper-large-v3`) on Groq's free tier; Amazon Transcribe (hi-IN, en-IN) is supported where the AWS account allows it |
 | Search | Tavily + trafilatura (injection-safe page text) |
 | Regulatory | SEBI registered intermediaries list + curated SEBI rulebook sources |
 | Storage | DynamoDB, S3 |

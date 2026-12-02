@@ -16,7 +16,7 @@ flowchart LR
     W -->|stock calls| LT
     W --> D
     W --> LLM[Groq free tier<br/>gpt-oss models]
-    W --> T[Amazon Transcribe]
+    W --> T[Whisper on Groq]
     SSM[(SSM Parameter Store<br/>encrypted keys)] -.-> A & W
     GH[GitHub Actions] -->|OIDC, no stored keys| ECR[(ECR image)] --> A & W
 ```

@@ -1,9 +1,12 @@
 """Turn uploaded media into a timed transcript.
 
-Two paths:
+Three paths:
 
+* **Groq Whisper** (free tier, the deployed default): ``whisper-large-v3`` transcribes Hindi,
+  English and Hinglish audio. The upload is read from storage and sent to Groq's API.
 * **Amazon Transcribe** (cloud): audio/video in S3 is transcribed with automatic language
-  identification between Indian English (``en-IN``) and Hindi (``hi-IN``). Used by the worker.
+  identification between Indian English (``en-IN``) and Hindi (``hi-IN``). Not available on
+  an AWS Free plan account, which blocks it.
 * **Subtitle or text files** (local, no AWS): ``.srt``, ``.vtt`` or ``.txt``. Useful for
   development, and for users who already have captions.
 
@@ -48,6 +51,74 @@ class Transcript:
     language: Language = Language.ENGLISH
     source: str = "text"  # "aws_transcribe" | "subtitle_file" | "text"
     detected_language_code: str | None = None
+
+
+class GroqWhisperTranscriber:
+    """Speech to text with Whisper on Groq's free tier (no AWS service needed)."""
+
+    def __init__(
+        self,
+        client: Any,
+        base_url: str,
+        read_bytes: Callable[[str], bytes],
+        model: str = "whisper-large-v3",
+    ) -> None:
+        self._client = client
+        self._url = base_url.rstrip("/") + "/audio/transcriptions"
+        self._read = read_bytes
+        self._model = model
+
+    @classmethod
+    def from_settings(cls, settings: Any, read_bytes: Callable[[str], bytes]):
+        import httpx
+
+        key = settings.groq_api_key.get_secret_value()
+        client = httpx.Client(headers={"Authorization": f"Bearer {key}"}, timeout=120.0)
+        return cls(client, settings.groq_base_url, read_bytes)
+
+    def transcribe(self, key: str) -> Transcript:
+        ext = PurePath(key).suffix.lower().lstrip(".")
+        if ext not in SUPPORTED_MEDIA:
+            raise TranscriptionError(f"Unsupported media type '.{ext}'")
+        resp = self._client.post(
+            self._url,
+            files={"file": (f"upload.{ext}", self._read(key))},
+            data={"model": self._model, "response_format": "verbose_json", "temperature": "0"},
+        )
+        if resp.status_code >= 400:
+            raise TranscriptionError(
+                f"Transcription failed (Groq HTTP {resp.status_code}). Try again in a few "
+                "minutes, or upload a .srt/.vtt/.txt transcript instead."
+            )
+        body = resp.json()
+        text = " ".join((body.get("text") or "").split())
+        if not text:
+            raise TranscriptionError("No speech was found in the file.")
+        segments = [
+            TranscriptSegment(
+                start_seconds=max(0.0, float(s["start"])),
+                end_seconds=max(float(s["start"]), float(s["end"])),
+                text=" ".join(str(s.get("text", "")).split()),
+            )
+            for s in body.get("segments") or []
+            if str(s.get("text", "")).strip()
+        ]
+        return Transcript(
+            text=text,
+            segments=segments,
+            language=detect_language(text),
+            source="groq_whisper",
+            detected_language_code=body.get("language"),
+        )
+
+
+def get_transcriber(settings: Any, read_bytes: Callable[[str], bytes] | None):
+    """Groq Whisper when a Groq key is set, else Amazon Transcribe when a bucket is set."""
+    if settings.groq_api_key and read_bytes is not None:
+        return GroqWhisperTranscriber.from_settings(settings, read_bytes)
+    if settings.media_bucket:
+        return AwsTranscriber.from_settings(settings)
+    return None
 
 
 # ------------------------------------------------------------------------------------------
