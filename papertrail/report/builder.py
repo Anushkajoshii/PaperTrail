@@ -72,7 +72,7 @@ REGISTRATION_TITLES = {
         "Registered with SEBI as an Investment Adviser and Research Analyst"
     ),
     RegistrationStatus.NOT_FOUND: "Not found in our copy of SEBI's register",
-    RegistrationStatus.NOT_CHECKED: "Registration not checked",
+    RegistrationStatus.NOT_CHECKED: "Check registration on SEBI's website",
 }
 LANGUAGE_TITLES = {
     Language.ENGLISH: "English",

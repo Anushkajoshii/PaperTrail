@@ -39,6 +39,7 @@ from papertrail.models import (
     ClaimType,
     Evidence,
     Explanation,
+    RegistrationStatus,
     SebiRegistration,
     SourceQuality,
     SourceType,
@@ -344,10 +345,16 @@ def judge_credential(claim: Claim, registration: SebiRegistration) -> JudgeResul
             ),
         )
         return JudgeResult(verdict, [ev.to_evidence(Stance.SUPPORTS)])
+    summary = (
+        "PaperTrail does not check SEBI registration itself. Search SEBI's register to confirm "
+        "this claim."
+        if registration.status is RegistrationStatus.NOT_CHECKED
+        else "We could not confirm this registration in our copy of SEBI's register."
+    )
     return JudgeResult(
         _not_verifiable(
             claim,
-            "We could not confirm this registration in our copy of SEBI's register.",
+            summary,
             [
                 registration.note.replace(REGISTRATION_NOT_ENDORSEMENT, "").strip()
                 or "Registration could not be confirmed."

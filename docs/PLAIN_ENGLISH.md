@@ -28,7 +28,8 @@ claim.* It does **not** mean "this is 100% proven false" or "this person lied".
 
 1. **Read** the content (text, article link, subtitles, or audio/video).
 2. **Find claims**: the checkable statements, each with the exact words used.
-3. **Check registration**: look the creator up in our copy of SEBI's register.
+3. **Registration**: note any SEBI registration number quoted and link to SEBI's own search,
+   where you can confirm it.
 4. **Research**: search trustworthy sources and pick the most relevant passage from each. If
    nothing relevant turns up, try one broader search.
 5. **Judge**: weigh the evidence for each claim and explain the verdict.

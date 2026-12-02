@@ -27,6 +27,8 @@ export function DemoEvidenceBanner({ check }: { check: CheckView["check"] }) {
   );
 }
 
+const SEBI_SEARCH_URL = "https://www.sebi.gov.in/intermediaries.html";
+
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", hi: "Hindi", hinglish: "Hinglish" };
 
 function RegistrationCard({ reg }: { reg: SebiRegistration }) {
@@ -37,7 +39,9 @@ function RegistrationCard({ reg }: { reg: SebiRegistration }) {
     ? `Registered with SEBI as ${kind}`
     : reg.status === "not_found"
       ? "Not found in our copy of SEBI's register"
-      : "Registration not checked";
+      : reg.registration_numbers.length
+        ? `Quotes SEBI registration ${reg.registration_numbers.join(", ")}`
+        : "Check registration on SEBI's website";
   return (
     <section className="card p-5" aria-labelledby="reg-title">
       <div className="flex items-start gap-3">
@@ -51,8 +55,9 @@ function RegistrationCard({ reg }: { reg: SebiRegistration }) {
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{reg.note}</p>
           <p className="mt-2 text-xs text-slate-500">
             {reg.registry_snapshot_date ? `Register copy dated ${formatDate(reg.registry_snapshot_date)}. ` : ""}
-            <a href="https://www.sebi.gov.in/intermediaries.html" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
-              Verify on sebi.gov.in <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            <a href={reg.source_url || SEBI_SEARCH_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
+              {reg.registration_numbers.length && !registered ? `Search ${reg.registration_numbers.join(", ")} on SEBI's website` : "Search SEBI's register"}{" "}
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
           </p>
         </div>

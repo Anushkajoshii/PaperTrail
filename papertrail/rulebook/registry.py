@@ -36,6 +36,25 @@ from papertrail.config import get_settings
 from papertrail.models import REGISTRATION_NOT_ENDORSEMENT, RegistrationStatus, SebiRegistration
 
 SEBI_REGISTER_URL = "https://www.sebi.gov.in/intermediaries.html"
+# SEBI's own searchable lists: investment advisers (INA...) and research analysts (INH...).
+SEBI_IA_SEARCH_URL = (
+    "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=13"
+)
+SEBI_RA_SEARCH_URL = (
+    "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=14"
+)
+
+
+def official_search_url(numbers: list[str]) -> str:
+    """SEBI's list to search for these numbers: advisers for INA, analysts for INH."""
+    kinds = {n[:3] for n in numbers}
+    if kinds == {"INA"}:
+        return SEBI_IA_SEARCH_URL
+    if kinds == {"INH"}:
+        return SEBI_RA_SEARCH_URL
+    return SEBI_REGISTER_URL
+
+
 NAME_MATCH_THRESHOLD = 92
 REG_NO = re.compile(r"\bIN[AH][A-Z0-9]{9}\b")
 
@@ -201,13 +220,25 @@ def lookup_registration(
     """Look up a creator by any registration number mentioned in ``text``, then by ``name``."""
     today = today or date.today()
     if registry is None:
+        # PaperTrail does not keep a copy of the register in production (SEBI's site blocks
+        # automated downloads). Point to SEBI's own search, with any number the content quotes.
+        quoted = list(dict.fromkeys(REG_NO.findall(text.upper())))
+        if quoted:
+            note = (
+                f"The content quotes SEBI registration number {', '.join(quoted)}. PaperTrail "
+                "does not check registrations itself: search the number on SEBI's website to "
+                "see whether it is real and current. "
+            )
+        else:
+            note = (
+                "PaperTrail does not check SEBI registration itself. Search SEBI's own register "
+                "of investment advisers and research analysts to confirm it. "
+            )
         return SebiRegistration(
             status=RegistrationStatus.NOT_CHECKED,
-            source_url=SEBI_REGISTER_URL,
-            note=(
-                "Our copy of SEBI's register is not loaded, so registration was not checked. "
-                + REGISTRATION_NOT_ENDORSEMENT
-            ),
+            registration_numbers=quoted,
+            source_url=official_search_url(quoted),
+            note=note + REGISTRATION_NOT_ENDORSEMENT,
         )
 
     base = dict(

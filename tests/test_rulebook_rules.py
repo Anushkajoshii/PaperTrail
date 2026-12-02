@@ -139,7 +139,7 @@ def test_not_found_is_never_called_unregistered():
     flag = result.flags[0]
     assert "not proof they are unregistered" in flag.why_it_matters
     unchecked, _ = run("Buy INFY target 2000.", NOT_CHECKED)
-    assert "have not been able to check" in unchecked.flags[0].why_it_matters
+    assert "does not check SEBI registration itself" in unchecked.flags[0].why_it_matters
 
 
 def test_education_label_only_flags_when_stocks_are_called():

@@ -214,8 +214,8 @@ def _registration_status_text(ctx: RuleContext) -> str:
             "date."
         )
     return (
-        "We have not been able to check this creator's registration yet (no name or "
-        "registration number was available)."
+        "PaperTrail does not check SEBI registration itself, so search this creator's name or "
+        "registration number on SEBI's website."
     )
 
 

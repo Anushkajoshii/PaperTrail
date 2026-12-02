@@ -87,6 +87,21 @@ def test_no_registry_or_no_query_means_not_checked(registry):
     assert lookup_registration(registry).status is RegistrationStatus.NOT_CHECKED
 
 
+def test_without_a_register_copy_points_to_sebis_search():
+    adviser = lookup_registration(None, text="I am SEBI RIA ina000012345, DM for tips")
+    assert adviser.status is RegistrationStatus.NOT_CHECKED
+    assert adviser.registration_numbers == ["INA000012345"]
+    assert "intmId=13" in str(adviser.source_url)
+    assert "INA000012345" in adviser.note and "not loaded" not in adviser.note
+
+    analyst = lookup_registration(None, text="Research analyst INH000099999")
+    assert "intmId=14" in str(analyst.source_url)
+
+    neither = lookup_registration(None, name="Some Creator")
+    assert neither.registration_numbers == []
+    assert str(neither.source_url) == "https://www.sebi.gov.in/intermediaries.html"
+
+
 def test_import_and_cli(tmp_path, capsys):
     out = tmp_path / "snapshot.json"
     snap = import_pages([(FIXTURE, Category.RESEARCH_ANALYST)], out, snapshot_date=TODAY)

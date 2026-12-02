@@ -118,7 +118,7 @@
         "summary": "We could not confirm this registration in our copy of SEBI's register.",
         "reasoning": [],
         "could_not_verify": [
-          "Our copy of SEBI's register is not loaded, so registration was not checked."
+          "PaperTrail does not check SEBI registration itself. Search SEBI's own register of investment advisers and research analysts to confirm it."
         ],
         "confidence_note": "Low confidence: a failed lookup is not proof either way. Confidence describes how strongly the evidence we found backs our assessment. It is not a guarantee that a claim is true or false."
       },
@@ -223,7 +223,7 @@
       "detected_text": "TATAMOTORS ka target ₹1500 hai, March tak pakka jayega.",
       "claim_id": "clm_adb9b23c912e",
       "what_was_detected": "A specific buy/sell recommendation or price target for a security.",
-      "why_it_matters": "SEBI requires anyone who publishes stock recommendations as a research analyst, including on the internet, to be registered (and anyone giving investment advice to be a registered investment adviser). We have not been able to check this creator's registration yet (no name or registration number was available).",
+      "why_it_matters": "SEBI requires anyone who publishes stock recommendations as a research analyst, including on the internet, to be registered (and anyone giving investment advice to be a registered investment adviser). PaperTrail does not check SEBI registration itself, so search this creator's name or registration number on SEBI's website.",
       "investor_takeaway": "Before acting on a stock tip, look the person up on SEBI's register (https://www.sebi.gov.in/intermediaries.html). Registered research analysts have a number starting with INH, investment advisers with INA.",
       "rule_source_ids": [
         "sebi-ra-regs-2014",
@@ -239,7 +239,7 @@
       "detected_text": "Main SEBI registered advisor hoon, toh aap mujh par bharosa kar sakte ho.",
       "claim_id": "clm_f86daf0d5f05",
       "what_was_detected": "The speaker says they are SEBI-registered, but we could not confirm it.",
-      "why_it_matters": "SEBI has warned that some people falsely claim SEBI registration or show fake SEBI certificates, and advises checking registration on SEBI's website. We have not been able to check this creator's registration yet (no name or registration number was available).",
+      "why_it_matters": "SEBI has warned that some people falsely claim SEBI registration or show fake SEBI certificates, and advises checking registration on SEBI's website. PaperTrail does not check SEBI registration itself, so search this creator's name or registration number on SEBI's website.",
       "investor_takeaway": "Search the name and registration number on SEBI's register (https://www.sebi.gov.in/intermediaries.html) and make sure they match the person you are dealing with.",
       "rule_source_ids": [
         "sebi-pr-22-2025-social-media",
@@ -422,7 +422,7 @@
     "registry_snapshot_date": null,
     "match_basis": null,
     "source_url": "https://www.sebi.gov.in/intermediaries.html",
-    "note": "Our copy of SEBI's register is not loaded, so registration was not checked. SEBI registration means a person or firm met SEBI's eligibility requirements. It does not mean SEBI endorses, approves or guarantees their advice or returns."
+    "note": "PaperTrail does not check SEBI registration itself. Search SEBI's own register of investment advisers and research analysts to confirm it. SEBI registration means a person or firm met SEBI's eligibility requirements. It does not mean SEBI endorses, approves or guarantees their advice or returns."
   },
   "metrics": {
     "llm_calls": 5,

@@ -267,7 +267,7 @@ def test_creator_profile_ledger_timeline_and_compare(api):
     p = client.get("/creators/demo").json()
     assert p["handle"] == "@demo" and p["checks"] == 1
     assert p["first_checked"] == p["last_checked"]
-    assert p["registration"] == "Not checked"  # no register copy in tests
+    assert p["registration"] == "Check on SEBI's website"  # no register copy in tests
     tr = p["track_record"]
     assert tr["claims_checked"] >= 3 and tr["enough_data"] is False
     assert tr["supported_share"] is None  # too few claims to show a share
