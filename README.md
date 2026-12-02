@@ -8,7 +8,7 @@ and gives a sourced verdict for each claim in plain language. It also checks whe
 registered with SEBI, and it flags statements that official SEBI rules and guidance treat as
 red flags, such as "guaranteed returns".
 
-> **Live demo:** [w5fnwkmfr6.execute-api.ap-southeast-2.amazonaws.com](https://w5fnwkmfr6.execute-api.ap-southeast-2.amazonaws.com/) · API docs: [/api/docs](https://w5fnwkmfr6.execute-api.ap-southeast-2.amazonaws.com/api/docs)
+> **Live demo:** [papertrail-aj.vercel.app](https://papertrail-aj.vercel.app) · API docs: [/api/docs](https://papertrail-aj.vercel.app/api/docs)
 > **Status:** Live, checked daily ([live check](.github/workflows/live-check.yml)).
 > The demo uses a labelled offline evidence set, so web results are illustrative.
 

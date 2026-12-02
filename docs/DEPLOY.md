@@ -131,3 +131,10 @@ Terraform.
   deploy (`ignore_changes`), so `make deploy` never rolls back a newer version.
 - **Region:** the Free plan project is fixed to Sydney (`ap-southeast-2`). Everything,
   including the Terraform state, lives there.
+
+## Short URL (Vercel)
+
+The public address is **https://papertrail-aj.vercel.app**. Vercel's free tier serves the web
+app as static files, so the first page loads without waiting for a Lambda cold start, and
+`vercel.json` rewrites `/api/*` to the API Gateway URL. The app calls `/api` on its own origin,
+so no CORS setup is needed. The API Gateway URL keeps working as well.
