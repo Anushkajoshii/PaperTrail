@@ -185,6 +185,10 @@ def build_judge_prompt(claim: Claim, candidates: list[EvidenceCandidate], today:
 
 NOT_VERIFIABLE_CAP = 0.6
 CONFLICT_PENALTY = 0.15
+# A source that only loosely matches the claim can never support more than Low confidence,
+# however reliable the website is.
+LOW_RELEVANCE = 0.45
+LOW_CONFIDENCE_CAP = 0.44
 
 
 def _band(score: float) -> str:
@@ -198,22 +202,49 @@ def confidence_cap(label: VerdictLabel, cited: list[EvidenceCandidate], conflict
     cap = 0.35 + 0.6 * best
     if conflicting:
         cap -= CONFLICT_PENALTY
+    if _low_relevance(cited):
+        cap = min(cap, LOW_CONFIDENCE_CAP)
     if label is VerdictLabel.NOT_VERIFIABLE:
         cap = min(cap, NOT_VERIFIABLE_CAP)
     return round(max(0.05, min(cap, 0.95)), 2)
 
 
+def _low_relevance(cited: list[EvidenceCandidate]) -> bool:
+    return bool(cited) and max(c.quality.relevance for c in cited) < LOW_RELEVANCE
+
+
+def _sources(n: int) -> str:
+    return f"{n} source{'s' if n != 1 else ''}"
+
+
 def confidence_note(
-    final: float, proposed: float, cited: list[EvidenceCandidate], conflicting: bool
+    final: float,
+    proposed: float,
+    cited: list[EvidenceCandidate],
+    conflicting: bool,
+    shown: int | None = None,
 ) -> str:
+    """Plain-language confidence. `shown` is how many sources the result lists for this claim."""
+    shown = len(cited) if shown is None else max(shown, len(cited))
     parts = [f"{_band(final)} confidence in this assessment."]
     if cited:
         best = max(cited, key=lambda c: c.quality.overall)
+        basis = (
+            f"Based on {_sources(len(cited))}"
+            if shown == len(cited)
+            else f"Based on {len(cited)} of the {_sources(shown)} shown"
+        )
         parts.append(
-            f"Based on {len(cited)} source{'s' if len(cited) != 1 else ''}; the strongest is "
-            f"{_band(best.quality.overall).lower()} quality "
+            f"{basis}; the strongest is {_band(best.quality.overall).lower()} quality "
             f"({best.quality_labels.get('reliability', best.source_type.value)})."
         )
+        if _low_relevance(cited):
+            parts.append(
+                "These sources only loosely match the claim (low relevance), so confidence "
+                "stays low."
+            )
+    elif shown:
+        parts.append(f"None of the {_sources(shown)} shown directly addressed this claim.")
     else:
         parts.append("No source directly addressed this claim.")
     if conflicting:
@@ -406,7 +437,9 @@ def judge_claim(
             summary=out.summary,
             reasoning=out.reasoning,
             could_not_verify=could_not_verify,
-            confidence_note=confidence_note(final, out.confidence, cited, conflicting),
+            confidence_note=confidence_note(
+                final, out.confidence, cited, conflicting, shown=len(stances)
+            ),
         ),
     )
     evidence = [by_id[i].to_evidence(st) for i, st in stances.items()]

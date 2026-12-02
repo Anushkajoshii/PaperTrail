@@ -188,3 +188,40 @@ def test_judge_prompt_wraps_evidence_as_data():
 def test_judge_output_validator_triggers_retry_feedback():
     with pytest.raises(ValueError, match="supports"):
         JudgeOutput.model_validate({"label": "supported", "confidence": 0.5, "summary": "x"})
+
+
+def test_low_relevance_sources_never_give_high_confidence():
+    # The live case: a highly reliable exchange page that barely matches the claim (relevance
+    # 0.29) was the only contradicting source, next to a context source. It showed "High
+    # confidence... Based on 1 source" while listing 2 sources.
+    out = {
+        "label": "contradicted",
+        "confidence": 0.95,
+        "summary": "The stock did not triple.",
+        "assessments": [
+            {"evidence_id": "e1", "stance": "contradicts"},
+            {"evidence_id": "e2", "stance": "context"},
+        ],
+    }
+    exchange = cand("e1", "TATAMOTORS closed at ₹650.", rel=0.97, relevance=0.287)
+    news = cand(
+        "e2", "Few stocks tripled.", source_type=SourceType.REPUTABLE_NEWS, rel=0.8, relevance=0.275
+    )
+    result = judge_claim(
+        claim("Tata Motors gave 300% in a year."),
+        [exchange, news],
+        provider=scripted(out),
+        today=TODAY,
+    )
+    v = result.verdict
+    assert v.label is VerdictLabel.CONTRADICTED
+    assert v.confidence < 0.45  # Low band
+    note = v.explanation.confidence_note
+    assert note.startswith("Low confidence")
+    assert "Based on 1 of the 2 sources shown" in note
+    assert "low relevance" in note
+    assert len(result.evidence) == 2  # the count in the note matches the sources listed
+
+
+def test_relevant_sources_keep_their_cap():
+    assert confidence_cap(VerdictLabel.SUPPORTED, [cand("e1", "a")], conflicting=False) > 0.8
