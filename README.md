@@ -10,7 +10,6 @@ red flags, such as "guaranteed returns".
 
 > **Live demo:** [papertrail-aj.vercel.app](https://papertrail-aj.vercel.app) · API docs: [/api/docs](https://papertrail-aj.vercel.app/api/docs)
 > **Status:** Live, checked daily ([live check](.github/workflows/live-check.yml)).
-> The demo uses a labelled offline evidence set, so web results are illustrative.
 
 > **Not financial advice.** PaperTrail assesses *claims*, never *people*. A verdict of "no
 > evidence found" means exactly that, and nothing more. SEBI registration does not mean SEBI
@@ -20,7 +19,7 @@ red flags, such as "guaranteed returns".
 
 ![PaperTrail demo: paste a Hinglish finfluencer post, watch the check run, get claim-by-claim verdicts with sources, SEBI red flags and the creator's track record](docs/screenshots/demo.gif)
 
-*Recorded on the live site. Evidence in the demo comes from a labelled offline set, so the web results are illustrative.*
+*Recorded on the live site before live web search was switched on, so the evidence shown comes from the labelled demo set. The live site now searches the web (Tavily).*
 
 ## What it does, in plain English
 
