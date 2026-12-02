@@ -210,7 +210,19 @@ def get_search_provider(settings) -> SearchProvider:
     if settings.search_provider == "tavily":
         if not settings.tavily_api_key:
             raise SearchError("Set PAPERTRAIL_TAVILY_API_KEY to use live search")
-        return TavilySearch(settings.tavily_api_key.get_secret_value())
+        live = TavilySearch(settings.tavily_api_key.get_secret_value())
+        if not settings.usage_table:
+            return live
+        import boto3
+
+        from papertrail.tools.search_budget import BudgetedSearch, DynamoUsageCounter
+
+        table = boto3.resource("dynamodb", region_name=settings.aws_region).Table(
+            settings.usage_table
+        )
+        return BudgetedSearch(
+            live, OfflineSearch(), DynamoUsageCounter(table), settings.search_monthly_limit
+        )
     if settings.search_provider == "offline":
         return OfflineSearch()
     raise SearchError(f"Unknown search provider '{settings.search_provider}'")

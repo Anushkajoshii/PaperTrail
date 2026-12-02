@@ -87,3 +87,9 @@ export function hostOf(url: string): string {
     return url;
   }
 }
+
+/** PaperTrail's built-in demo sources live on *.demo.test and are never real evidence. */
+export function isDemoUrl(url: string): boolean {
+  const host = hostOf(url).toLowerCase();
+  return host === "demo.test" || host.endsWith(".demo.test");
+}

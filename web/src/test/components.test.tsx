@@ -52,6 +52,24 @@ describe("ResultsView", () => {
   });
 });
 
+describe("Demo evidence", () => {
+  it("labels demo sources and explains that live search was not used", () => {
+    renderWithProviders(<ResultsView view={viewOf(fixtureCheck)} />);
+    expect(screen.getByRole("status")).toHaveTextContent(/demo evidence, not live web search/);
+  });
+
+  it("says when live search is paused for the month", () => {
+    renderWithProviders(<ResultsView view={viewOf({ ...fixtureCheck, evidence_mode: "demo_paused" })} />);
+    expect(screen.getByRole("status")).toHaveTextContent(/paused until next month/);
+  });
+
+  it("shows no banner for live evidence", () => {
+    const live = { ...fixtureCheck, evidence_mode: "live" as const, evidence: [] };
+    renderWithProviders(<ResultsView view={viewOf(live)} />);
+    expect(screen.queryByText(/demo evidence/)).not.toBeInTheDocument();
+  });
+});
+
 describe("ProgressView", () => {
   it("marks finished, active and waiting steps", () => {
     const running = { ...fixtureCheck, status: "researching" as const, status_detail: "Looking for evidence (round 1)" };

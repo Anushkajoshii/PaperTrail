@@ -225,3 +225,20 @@ def test_low_relevance_sources_never_give_high_confidence():
 
 def test_relevant_sources_keep_their_cap():
     assert confidence_cap(VerdictLabel.SUPPORTED, [cand("e1", "a")], conflicting=False) > 0.8
+
+
+def test_demo_sources_never_give_more_than_low_confidence():
+    out = {
+        "label": "contradicted",
+        "confidence": 0.95,
+        "summary": "The stock did not triple.",
+        "assessments": [{"evidence_id": "e1", "stance": "contradicts"}],
+    }
+    demo = cand("e1", "TATAMOTORS closed at ₹650.", relevance=0.95).model_copy(
+        update={"url": "https://exchange.demo.test/quotes/TATAMOTORS"}
+    )
+    v = judge_claim(
+        claim("Tata Motors gave 300% in a year."), [demo], provider=scripted(out), today=TODAY
+    ).verdict
+    assert v.confidence < 0.45
+    assert "Demo data" in v.explanation.confidence_note

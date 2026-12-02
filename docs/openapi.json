@@ -93,6 +93,23 @@
             "title": "Evidence",
             "type": "array"
           },
+          "evidence_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "live",
+                  "demo",
+                  "demo_paused"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "live: real web search. demo: the labelled demo set (no search key). demo_paused: live search paused for the rest of the month (free allowance used).",
+            "title": "Evidence Mode"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -176,6 +193,7 @@
           "regulatory_sources",
           "registration",
           "metrics",
+          "evidence_mode",
           "error"
         ],
         "title": "Check",

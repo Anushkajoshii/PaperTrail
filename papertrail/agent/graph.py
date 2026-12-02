@@ -56,6 +56,7 @@ from papertrail.rulebook.concerns import CONCERNS_PROMPT_VERSION, check_rulebook
 from papertrail.rulebook.registry import Registry, lookup_registration
 from papertrail.tools.fetch import PageFetcher
 from papertrail.tools.search import SearchProvider, get_search_provider
+from papertrail.tools.search_budget import evidence_mode
 from papertrail.tools.transcribe import (
     SUPPORTED_TEXT,
     AwsTranscriber,
@@ -408,6 +409,7 @@ def _run_check(check_input: CheckInput, deps: AgentDeps, *, check_id: str) -> Ag
         regulatory_sources=state.get("sources", []),
         registration=state["registration"],
         metrics=metrics,
+        evidence_mode=evidence_mode(deps.search),
         **ids,
     )
     if deps.on_progress:

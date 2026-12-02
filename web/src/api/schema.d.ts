@@ -205,6 +205,11 @@ export interface components {
             error: string | null;
             /** Evidence */
             evidence: components["schemas"]["Evidence"][];
+            /**
+             * Evidence Mode
+             * @description live: real web search. demo: the labelled demo set (no search key). demo_paused: live search paused for the rest of the month (free allowance used).
+             */
+            evidence_mode: ("live" | "demo" | "demo_paused") | null;
             /** Id */
             id: string;
             input: components["schemas"]["CheckInput"];

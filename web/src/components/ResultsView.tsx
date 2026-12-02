@@ -1,12 +1,31 @@
 import { BadgeCheck, CircleSlash, ExternalLink, Info, Plus, SearchX } from "lucide-react";
 import { Link } from "react-router";
 import type { CheckView, SebiRegistration } from "../api/types";
-import { VERDICTS, VERDICT_ORDER, formatDate } from "../lib/verdicts";
+import { VERDICTS, VERDICT_ORDER, formatDate, isDemoUrl } from "../lib/verdicts";
 import { ClaimCard } from "./ClaimCard";
 import { FlagCard } from "./FlagCard";
 import { RunDetails } from "./RunDetails";
 import { ShareBar } from "./ShareBar";
 import { Term } from "./Term";
+
+const DEMO_MESSAGES: Record<string, string> = {
+  demo_paused:
+    "Live web search is paused until next month (the free monthly allowance is used up), so this check used PaperTrail's demo evidence. Sources marked Demo data are not real, and verdicts based on them have low confidence.",
+  demo: "This check used PaperTrail's demo evidence, not live web search. Sources marked Demo data are not real, and verdicts based on them have low confidence.",
+};
+
+export function DemoEvidenceBanner({ check }: { check: CheckView["check"] }) {
+  const hasDemo = check.evidence.some((e) => isDemoUrl(e.url));
+  const mode = check.evidence_mode ?? (hasDemo ? "demo" : "live");
+  const message = DEMO_MESSAGES[mode];
+  if (!message || (mode === "demo" && !hasDemo)) return null;
+  return (
+    <div role="status" className="mt-6 flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+      <SearchX className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+      <p>{message}</p>
+    </div>
+  );
+}
 
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", hi: "Hindi", hinglish: "Hinglish" };
 
@@ -85,6 +104,8 @@ export function ResultsView({ view }: { view: CheckView }) {
       <div className="mt-6">
         <ShareBar check={check} />
       </div>
+
+      <DemoEvidenceBanner check={check} />
 
       {/* Summary */}
       <div className="mt-8 grid gap-5 lg:grid-cols-3">
