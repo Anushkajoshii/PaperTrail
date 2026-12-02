@@ -24,8 +24,11 @@ Being honest about limits is part of the product. The app shows this list too.
 10. **Source scores are about the website, not the article.** A weak article on a strong news
     site still gets a high reliability score. The AI judge reads the actual text.
 11. **PDF documents are not read yet.** Many exchange filings are PDFs. Support is planned.
-12. **Offline demo mode uses sample data.** Without a search key, results come from a small set of
-    clearly labelled demo sources on `.test` addresses, never real ones.
+12. **Demo evidence when live search is unavailable.** Live search uses Tavily's free tier, capped
+    at 900 searches a month. Without a key, or once the month's allowance is used, results come
+    from a small set of demo sources on `.demo.test` addresses. They carry a **Demo data** badge,
+    the result page says live search was not used, and a verdict that rests on them never goes
+    above Low confidence.
 13. **Pattern rules are not perfect.** Common negations ("returns are not guaranteed", "I'm not
     SEBI-registered", "no hurry") and look-alikes ("our family WhatsApp group") are handled, but
     unusual phrasing can still slip through or be flagged by mistake. Each flag shows the exact

@@ -30,6 +30,11 @@ data "aws_iam_policy_document" "common" {
       aws_dynamodb_table.ledger.arn, "${aws_dynamodb_table.ledger.arn}/index/*",
     ]
   }
+  statement {
+    sid       = "UsageCounters"
+    actions   = ["dynamodb:GetItem", "dynamodb:UpdateItem"]
+    resources = [aws_dynamodb_table.usage.arn]
+  }
 }
 
 # --- API --------------------------------------------------------------------------------

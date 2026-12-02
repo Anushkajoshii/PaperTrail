@@ -47,6 +47,7 @@ from papertrail.models import (
     VerdictLabel,
 )
 from papertrail.rulebook.registry import SEBI_REGISTER_URL
+from papertrail.tools.search_budget import is_demo_url
 from papertrail.tools.untrusted import wrap_as_data
 
 JUDGE_PROMPT_VERSION = "judge-v1"
@@ -202,11 +203,15 @@ def confidence_cap(label: VerdictLabel, cited: list[EvidenceCandidate], conflict
     cap = 0.35 + 0.6 * best
     if conflicting:
         cap -= CONFLICT_PENALTY
-    if _low_relevance(cited):
+    if _low_relevance(cited) or _demo(cited):
         cap = min(cap, LOW_CONFIDENCE_CAP)
     if label is VerdictLabel.NOT_VERIFIABLE:
         cap = min(cap, NOT_VERIFIABLE_CAP)
     return round(max(0.05, min(cap, 0.95)), 2)
+
+
+def _demo(cited: list[EvidenceCandidate]) -> bool:
+    return any(is_demo_url(c.url) for c in cited)
 
 
 def _low_relevance(cited: list[EvidenceCandidate]) -> bool:
@@ -238,7 +243,12 @@ def confidence_note(
             f"{basis}; the strongest is {_band(best.quality.overall).lower()} quality "
             f"({best.quality_labels.get('reliability', best.source_type.value)})."
         )
-        if _low_relevance(cited):
+        if _demo(cited):
+            parts.append(
+                "Demo data: this verdict rests on PaperTrail's built-in demo sources, not real "
+                "web results, so confidence stays low."
+            )
+        elif _low_relevance(cited):
             parts.append(
                 "These sources only loosely match the claim (low relevance), so confidence "
                 "stays low."

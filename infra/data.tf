@@ -47,6 +47,25 @@ resource "aws_dynamodb_table" "checks" {
   server_side_encryption { enabled = true }
 }
 
+# Small counters, e.g. live web searches this month (kept inside the free allowance).
+resource "aws_dynamodb_table" "usage" {
+  name         = "${local.name}-usage"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "id"
+
+  attribute {
+    name = "id"
+    type = "S"
+  }
+
+  ttl {
+    attribute_name = "expires_at"
+    enabled        = true
+  }
+
+  server_side_encryption { enabled = true }
+}
+
 resource "aws_sqs_queue" "jobs_dlq" {
   name                      = "${local.name}-jobs-dlq"
   message_retention_seconds = 1209600 # 14 days to inspect failures

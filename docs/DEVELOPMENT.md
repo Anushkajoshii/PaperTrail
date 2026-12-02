@@ -121,6 +121,7 @@ Agent limits: `PAPERTRAIL_MAX_AGENT_STEPS` (40), `PAPERTRAIL_MAX_SEARCH_ROUNDS` 
 | Setting | Values |
 |---|---|
 | `PAPERTRAIL_SEARCH_PROVIDER` | `offline` (default) or `tavily` (needs `PAPERTRAIL_TAVILY_API_KEY`) |
+| `PAPERTRAIL_SEARCH_MONTHLY_LIMIT` | Live searches per month before falling back to demo evidence (default 900; counted in `PAPERTRAIL_USAGE_TABLE` when set) |
 | `PAPERTRAIL_MEDIA_BUCKET` | S3 bucket for audio/video transcription (Part 10). Without it, upload `.srt`/`.vtt`/`.txt`. |
 
 Quick check of the fetcher on a real page (makes one network request):

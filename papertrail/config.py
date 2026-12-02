@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     search_provider: str = "offline"
     tavily_api_key: SecretStr | None = None
     search_max_results: int = 5
+    # Live searches allowed per calendar month (Tavily's free tier is 1,000). After this many,
+    # checks use the labelled demo set and say so. Counted in usage_table when it is set.
+    search_monthly_limit: int = 900
+    usage_table: str | None = None
     fetch_timeout_seconds: float = 15.0
     fetch_max_bytes: int = 2_000_000
     fetch_max_chars: int = 20_000

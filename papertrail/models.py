@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from enum import StrEnum
-from typing import Self
+from typing import Literal, Self
 from urllib.parse import urlparse
 from uuid import uuid4
 
@@ -490,6 +490,11 @@ class Check(_Model):
     regulatory_sources: list[RegulatorySource] = Field(default_factory=list)
     registration: SebiRegistration = Field(default_factory=SebiRegistration)
     metrics: CheckMetrics = Field(default_factory=CheckMetrics)
+    evidence_mode: Literal["live", "demo", "demo_paused"] | None = Field(
+        default=None,
+        description="live: real web search. demo: the labelled demo set (no search key). "
+        "demo_paused: live search paused for the rest of the month (free allowance used).",
+    )
     error: str | None = None
 
     @property
