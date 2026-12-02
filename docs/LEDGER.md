@@ -61,6 +61,11 @@ days, so a call whose tracking started earlier than that stays open rather than 
 
 ## Creator profiles and comparison
 
+**Who is public.** Checks are private by default. A call appears in the public ledger only when
+its creator is on `papertrail/content/public_creators.yaml` or an admin approved it with
+`uv run python -m papertrail.ledger approve led_...` (see ADR-020). Private calls are still
+tracked and settled.
+
 `/creators/{handle}` and the creator page show:
 - **Track record of checked claims:** counts by verdict. The share supported is shown only once
   at least **5** claims could be assessed. A few checks can't describe a whole channel.

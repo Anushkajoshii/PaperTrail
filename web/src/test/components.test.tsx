@@ -52,6 +52,14 @@ describe("ResultsView", () => {
   });
 });
 
+describe("Private creators", () => {
+  it("shows an unlisted creator's handle without linking to a public page", () => {
+    renderWithProviders(<ResultsView view={viewOf(fixtureCheck, { creator_is_public: false })} />);
+    const heading = screen.getByRole("heading", { name: /4 claims checked from @demo_finfluencer/ });
+    expect(within(heading).queryByRole("link")).not.toBeInTheDocument();
+  });
+});
+
 describe("Demo evidence", () => {
   it("labels demo sources and explains that live search was not used", () => {
     renderWithProviders(<ResultsView view={viewOf(fixtureCheck)} />);

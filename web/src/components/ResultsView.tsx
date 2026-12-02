@@ -86,9 +86,13 @@ export function ResultsView({ view }: { view: CheckView }) {
               <>
                 {" "}
                 from{" "}
-                <Link to={`/creators/${encodeURIComponent(handle.replace(/^@/, ""))}`} className="text-brand-700 hover:underline">
-                  {handle.startsWith("@") ? handle : `@${handle}`}
-                </Link>
+                {view.creator_is_public ? (
+                  <Link to={`/creators/${encodeURIComponent(handle.replace(/^@/, ""))}`} className="text-brand-700 hover:underline">
+                    {handle.startsWith("@") ? handle : `@${handle}`}
+                  </Link>
+                ) : (
+                  <span>{handle.startsWith("@") ? handle : `@${handle}`}</span>
+                )}
               </>
             )}
           </h1>

@@ -30,6 +30,9 @@ def make_deps_factory(uploads):
     return make
 
 
+PUBLIC_LIST = Path(__file__).parent / "fixtures" / "public_creators.yaml"
+
+
 @pytest.fixture
 def api(tmp_path):
     settings = Settings(
@@ -39,6 +42,7 @@ def api(tmp_path):
         upload_dir=str(tmp_path / "up"),
         rate_limit_per_minute=100,
         max_text_chars=2000,
+        public_creators_file=str(PUBLIC_LIST),
     )
     store = MemoryCheckStore()
     uploads = LocalUploadStorage(tmp_path / "up", max_bytes=1000)
@@ -304,3 +308,47 @@ def test_stuck_checks_are_shown_as_failed_with_a_clear_message():
     assert "free AI service was busy" in stuck.check.error
     done = running.model_copy(update={"status": CheckStatus.QUEUED})
     assert CheckView.of(done, now=started + timedelta(minutes=5)).check.status is CheckStatus.QUEUED
+
+
+def test_checks_are_private_unless_the_creator_is_on_the_public_list(api):
+    client, _ = api
+    text = (EXAMPLES / "hinglish_reel.txt").read_text()
+    for handle in ("@demo", "@random_person"):
+        client.post("/checks", json={"kind": "text", "creator_handle": handle, "text": text})
+
+    # Anyone can check content about anyone, but an unlisted name gets no public page...
+    r = client.get("/creators/random_person")
+    assert r.status_code == 404 and "public list" in r.json()["error"]["message"]
+    cmp = client.get("/creators/compare", params={"handles": ["demo", "random_person"]}).json()
+    assert cmp["missing"] == ["@random_person"]
+    # ...and their stock calls stay out of the public ledger.
+    creators = {e["entry"]["creator"] for e in client.get("/ledger").json()["summary"]["entries"]}
+    assert creators == {"demo"}
+
+
+def test_an_admin_can_approve_a_single_call():
+    from papertrail.ledger.__main__ import set_approved
+    from papertrail.ledger.models import LedgerEntry
+    from papertrail.ledger.store import MemoryLedgerStore
+    from papertrail.public import Visibility
+
+    store = MemoryLedgerStore()
+    store.save(
+        LedgerEntry(
+            id="led_1",
+            check_id="chk_1",
+            claim_id="clm_1",
+            creator="random_person",
+            ticker="X",
+            claim_text="X to 100",
+            quote="X to 100",
+            target_price=100,
+            made_on="2026-12-01",
+            due_on="2027-03-01",
+            deadline_stated=True,
+        )
+    )
+    public = Visibility({"demo"})
+    assert not public.entry(store.get("led_1"))
+    assert set_approved(store, "led_1", True) and public.entry(store.get("led_1"))
+    assert not set_approved(store, "led_missing", True)

@@ -102,11 +102,19 @@ class CheckView(_Out):
     is_finished: bool
     notices: list[str]
     verdict_descriptions: dict[VerdictLabel, str]
+    creator_is_public: bool = Field(
+        default=False,
+        description="True when the creator has a public page. Checks themselves are private: "
+        "only people with the link can open them.",
+    )
 
     @classmethod
-    def of(cls, check: Check, now: datetime | None = None) -> CheckView:
+    def of(
+        cls, check: Check, now: datetime | None = None, *, creator_is_public: bool = False
+    ) -> CheckView:
         check = shown_status(check, now or datetime.now(UTC))
         return cls(
+            creator_is_public=creator_is_public,
             check=check,
             status_description=STATUS_DESCRIPTIONS[check.status],
             progress_percent=PROGRESS[check.status],

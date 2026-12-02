@@ -489,6 +489,12 @@
           "check": {
             "$ref": "#/components/schemas/Check"
           },
+          "creator_is_public": {
+            "default": false,
+            "description": "True when the creator has a public page. Checks themselves are private: only people with the link can open them.",
+            "title": "Creator Is Public",
+            "type": "boolean"
+          },
           "is_finished": {
             "title": "Is Finished",
             "type": "boolean"
@@ -525,7 +531,8 @@
           "progress_percent",
           "is_finished",
           "notices",
-          "verdict_descriptions"
+          "verdict_descriptions",
+          "creator_is_public"
         ],
         "title": "CheckView",
         "type": "object"
@@ -1066,6 +1073,12 @@
       "LedgerEntry": {
         "additionalProperties": false,
         "properties": {
+          "approved": {
+            "default": false,
+            "description": "Shown in the public ledger although the creator is not on the public list (an admin approved this call).",
+            "title": "Approved",
+            "type": "boolean"
+          },
           "baseline_price": {
             "anyOf": [
               {
@@ -1240,6 +1253,7 @@
           "direction",
           "target_price",
           "target_pct",
+          "approved",
           "made_on",
           "due_on",
           "deadline_stated",

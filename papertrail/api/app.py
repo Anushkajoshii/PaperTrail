@@ -51,6 +51,7 @@ from papertrail.models import (
     InputKind,
     Language,
 )
+from papertrail.public import NOT_PUBLIC_MESSAGE, Visibility, load_public_creators
 from papertrail.report.builder import ReportNotReadyError
 from papertrail.report.render import render as render_report
 from papertrail.rulebook.rules import rule_catalog
@@ -134,6 +135,7 @@ def create_app(
     make_deps = make_deps or default_deps_factory(s, uploads)
     ledger = ledger or get_ledger_store(s)
     limiter = RateLimiter(s.rate_limit_per_minute)
+    public = Visibility(load_public_creators(s.public_creators_file))
 
     app = FastAPI(
         title="PaperTrail API",
@@ -290,7 +292,7 @@ def create_app(
         check = store.get(check_id)
         if check is None:
             raise HTTPException(404, {"code": "not_found", "message": "No check with that id."})
-        return CheckView.of(check)
+        return CheckView.of(check, creator_is_public=public.creator(check.input.creator_handle))
 
     @app.get(
         "/checks/{check_id}/report",
@@ -338,6 +340,8 @@ def create_app(
 
     def profile_of(handle: str) -> CreatorProfile | None:
         h = normalize_handle(handle)
+        if not public.creator(h):
+            return None  # private by default: no public page for unlisted creators (ADR-020)
         return build_profile(h, store.list_by_creator(h, limit=200), ledger.list_by_creator(h))
 
     @app.get(
@@ -371,9 +375,7 @@ def create_app(
     def get_creator(handle: str) -> CreatorProfile:
         profile = profile_of(handle)
         if profile is None:
-            raise HTTPException(
-                404, {"code": "not_found", "message": "No checks for this creator yet."}
-            )
+            raise HTTPException(404, {"code": "not_found", "message": NOT_PUBLIC_MESSAGE})
         return profile
 
     @app.get(
@@ -383,7 +385,8 @@ def create_app(
         summary="The Claim Ledger: recent stock calls and whether they came true",
     )
     def get_ledger(limit: int = Query(100, ge=1, le=200)) -> LedgerView:
-        return LedgerView(summary=ledger_summary(ledger.list_recent(limit)))
+        shown = [e for e in ledger.list_recent(min(limit * 5, 1000)) if public.entry(e)]
+        return LedgerView(summary=ledger_summary(shown[:limit]))
 
     @app.get(
         "/rulebook",

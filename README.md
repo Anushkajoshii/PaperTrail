@@ -32,7 +32,7 @@ red flags, such as "guaranteed returns".
 | 4. **Give a verdict** | Each claim is marked **Supported**, **Contradicted**, **Misleading** or **Not verifiable**, with reasons. | You can see *why*, and what couldn't be checked. |
 | 5. **Check the rulebook** | Is the creator SEBI-registered? Do they promise things SEBI rules warn about? | Each flag links to the official SEBI source. |
 | 6. **Download the report** | A source-cited report you can save as PDF, download, or share on WhatsApp. | Keep proof, and share it with family. |
-| 7. **Keep receipts** | Stock calls are re-checked against real prices after their deadline (the [Claim Ledger](docs/LEDGER.md)). Creator pages show track records and a red-flag timeline, and up to three creators can be compared. | Track records, not hype, and no single score that labels a person. |
+| 7. **Keep receipts** | Stock calls are re-checked against real prices after their deadline (the [Claim Ledger](docs/LEDGER.md)). Creator pages show track records and a red-flag timeline, and up to three creators can be compared. Checks are private by default: only creators on a reviewed public list get public pages ([ADR-020](docs/adr/020-private-by-default.md)). | Track records, not hype, and no single score that labels a person. |
 
 A full glossary lives in [docs/PLAIN_ENGLISH.md](docs/PLAIN_ENGLISH.md).
 

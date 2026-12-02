@@ -44,6 +44,11 @@ class LedgerEntry(_Model):
     target_pct: float | None = Field(
         default=None, description="Target as a % move from the starting price, if given that way."
     )
+    approved: bool = Field(
+        default=False,
+        description="Shown in the public ledger although the creator is not on the public list "
+        "(an admin approved this call).",
+    )
     made_on: date = Field(description="When PaperTrail first saw the call (tracking starts).")
     due_on: date = Field(description="The deadline: stated, or a default horizon if none was.")
     deadline_stated: bool = Field(description="False when no deadline was given.")

@@ -20,8 +20,10 @@ export function CreatorPage() {
 
   if (error) {
     return (
-      <ErrorState title={error.status === 404 ? `No checks for @${handle.replace(/^@/, "")} yet` : "Something went wrong"}>
-        {error.status === 404 ? "Check some of their content to start a record." : error.message}
+      <ErrorState title={error.status === 404 ? `No public page for @${handle.replace(/^@/, "")}` : "Something went wrong"}>
+        {error.status === 404
+          ? "PaperTrail shows creator pages only for creators on its public list. Checks of anyone else stay private: only people with a check's link can open it."
+          : error.message}
       </ErrorState>
     );
   }
