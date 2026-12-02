@@ -22,9 +22,9 @@ variable "llm_provider" {
 }
 
 variable "search_provider" {
-  description = "offline (labelled demo data) or tavily (live web search, free key in SSM)"
+  description = "tavily (live web search, free key in SSM, capped at 900 searches a month) or offline (labelled demo data)"
   type        = string
-  default     = "offline"
+  default     = "tavily"
 }
 
 variable "price_provider" {
