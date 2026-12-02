@@ -20,6 +20,7 @@ const call: LedgerEntryView = {
     direction: "up",
     target_price: 1500,
     target_pct: null,
+    approved: false,
     made_on: "2026-07-01",
     due_on: "2027-03-31",
     deadline_stated: true,

@@ -115,6 +115,9 @@ class Settings(BaseSettings):
     alphavantage_api_key: SecretStr | None = None
     ledger_table: str | None = None
     ledger_max_tickers_per_run: int = 20
+    # Creators shown publicly (creator pages, comparison, ledger). Empty means the checked-in
+    # list in papertrail/content/public_creators.yaml. Everything else is private (ADR-020).
+    public_creators_file: str | None = None
 
     # --- Tracing (Part 11) ----------------------------------------------------------------
     # Langfuse (free cloud tier or self-hosted). Both keys set: every check is traced.

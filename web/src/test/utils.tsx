@@ -25,6 +25,7 @@ export function viewOf(check: Check, overrides: Partial<CheckView> = {}): CheckV
       misleading: "Partly true, but important missing context changes its meaning.",
       not_verifiable: "We could not find enough reliable evidence either way.",
     },
+    creator_is_public: true,
     ...overrides,
   };
 }

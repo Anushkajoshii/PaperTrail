@@ -1,0 +1,8 @@
+# Creators whose checks and stock calls PaperTrail shows publicly: creator pages, side-by-side
+# comparison and the Claim Ledger. Everyone else stays private: a check is visible only to
+# someone who has its link. Add a handle here (without "@") only after deciding to publish their
+# record, through a reviewed pull request. See docs/adr/020-private-by-default.md.
+#
+# A single stock call can also be published by an admin without listing the creator:
+#   uv run python -m papertrail.ledger approve led_...
+creators: []

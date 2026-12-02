@@ -379,6 +379,12 @@ export interface components {
          */
         CheckView: {
             check: components["schemas"]["Check"];
+            /**
+             * Creator Is Public
+             * @description True when the creator has a public page. Checks themselves are private: only people with the link can open them.
+             * @default false
+             */
+            creator_is_public: boolean;
             /** Is Finished */
             is_finished: boolean;
             /** Notices */
@@ -627,6 +633,12 @@ export interface components {
         Language: "en" | "hi" | "hinglish";
         /** LedgerEntry */
         LedgerEntry: {
+            /**
+             * Approved
+             * @description Shown in the public ledger although the creator is not on the public list (an admin approved this call).
+             * @default false
+             */
+            approved: boolean;
             /**
              * Baseline Price
              * @description Closing price on (or just after) the day tracking started.
