@@ -77,7 +77,7 @@ def test_full_offline_run_on_english_post():
 def test_full_offline_run_on_hinglish_reel():
     check = run_check(text_input("hinglish_reel.txt"), deps()).check
     labels = verdicts_by_type(check)
-    assert labels[ClaimType.CREDENTIAL] is VerdictLabel.NOT_VERIFIABLE  # register not loaded
+    assert labels[ClaimType.CREDENTIAL] is VerdictLabel.NOT_VERIFIABLE  # no register copy
     assert labels[ClaimType.STOCK_CALL] is VerdictLabel.NOT_VERIFIABLE  # future target
     assert labels[ClaimType.RETURN_PROMISE] is VerdictLabel.MISLEADING
     assert check.registration.status is RegistrationStatus.NOT_CHECKED

@@ -44,11 +44,22 @@ describe("ResultsView", () => {
     const glance = screen.getByRole("region", { name: "At a glance" });
     expect(within(glance).getByText("Misleading")).toBeInTheDocument();
     expect(screen.getByText(/5\b/, { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Registration not checked" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Check registration on SEBI's website" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Search SEBI's register/ })).toHaveAttribute("href", "https://www.sebi.gov.in/intermediaries.html");
     expect(screen.getByText("PaperTrail is not financial advice.")).toBeInTheDocument();
     // Most serious verdicts come first: the misleading claim leads the list.
     const claims = screen.getByRole("region", { name: "Claims and verdicts" });
     expect(within(claims).getAllByRole("article")[0]).toHaveTextContent("Misleading");
+  });
+});
+
+describe("Quoted registration numbers", () => {
+  it("shows a quoted INA number with a link to SEBI's own search", () => {
+    const url = "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=13";
+    const check = { ...fixtureCheck, registration: { ...fixtureCheck.registration, registration_numbers: ["INA000012345"], source_url: url } };
+    renderWithProviders(<ResultsView view={viewOf(check)} />);
+    expect(screen.getByRole("heading", { name: "Quotes SEBI registration INA000012345" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Search INA000012345 on SEBI's website/ })).toHaveAttribute("href", url);
   });
 });
 

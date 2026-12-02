@@ -43,3 +43,11 @@ check the site's terms before caching it.
 We keep a slim copy of SEBI's list of registered advisers (names and numbers only, no phone
 numbers or addresses) and check creators against it. If we can't find someone, we say exactly
 that, and show you where to double-check on SEBI's website.
+
+## Update (Dec 2026): not used in production
+
+SEBI's website blocks automated downloads of the register, and saving every page by hand is not
+practical to keep current. The deployed service therefore loads no copy. The result page shows
+any INA/INH number the content quotes and links to SEBI's own investment adviser and research
+analyst search, so the reader checks registration at the source. The snapshot code stays for
+local use and tests. The SEBI rulebook red flags are unaffected.

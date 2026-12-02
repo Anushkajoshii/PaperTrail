@@ -11,8 +11,8 @@ Being honest about limits is part of the product. The app shows this list too.
    usually out of reach. Missing evidence gives "Not verifiable", never "false".
 4. **The AI can make mistakes.** Transcription can mishear Hinglish. Extraction can miss a claim.
    Judging can misread a source. Measured error rates are published in the README.
-5. **The registry is a snapshot.** The SEBI list is refreshed periodically. A very recent
-   registration or cancellation may not show yet. Always confirm on SEBI's website.
+5. **PaperTrail does not check SEBI registration itself.** It shows any INA/INH number the
+   content quotes and links to SEBI's own search. Confirm registration there.
 6. **Price data is limited.** By default the Claim Ledger has no price source, so calls stay
    unsettled rather than being settled with made-up numbers. With a free Alpha Vantage key it
    uses BSE daily prices, which cover about the last 100 trading days and can have gaps.
@@ -33,10 +33,10 @@ Being honest about limits is part of the product. The app shows this list too.
     SEBI-registered", "no hurry") and look-alikes ("our family WhatsApp group") are handled, but
     unusual phrasing can still slip through or be flagged by mistake. Each flag shows the exact
     words, so you can judge for yourself.
-14. **The SEBI register copy is a snapshot, and the live demo has none.** When a copy is loaded,
-    its date is shown with every result; automated refreshing is not switched on. The deployed
-    demo does not include a copy, so registration shows "not checked". Brand names often
-    differ from registered names.
+14. **No copy of SEBI's register in production.** SEBI's website blocks automated downloads of
+    its register, and PaperTrail does not try to get around that. The result page links to
+    SEBI's own adviser and analyst search instead, with any quoted registration number. A local
+    copy can still be built from saved pages for development (ADR-009).
 15. **SEBI rules change.** Sources are re-checked periodically (each shows its "last checked"
     date). The Research Analysts Regulations may have been amended after the version we read.
 16. **Predictions wait for their deadline.** A stock target is "not verifiable" on the day it is

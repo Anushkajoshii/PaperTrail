@@ -157,7 +157,7 @@ REGISTRATION_TEXT = {
         "Registered as an Investment Adviser and Research Analyst"
     ),
     RegistrationStatus.NOT_FOUND: "Not found in our copy of SEBI's register",
-    RegistrationStatus.NOT_CHECKED: "Not checked",
+    RegistrationStatus.NOT_CHECKED: "Check on SEBI's website",
 }
 
 

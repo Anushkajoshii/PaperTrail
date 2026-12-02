@@ -30,7 +30,7 @@ red flags, such as "guaranteed returns".
 | 2. **Find claims** | Picks out statements that can be checked, e.g. *"This stock gave 300% in a year."* | Opinions are left alone. Only facts get checked. |
 | 3. **Gather evidence** | Searches trustworthy sources and rates each one for reliability, recency and relevance. | You see *where* the answer comes from. |
 | 4. **Give a verdict** | Each claim is marked **Supported**, **Contradicted**, **Misleading** or **Not verifiable**, with reasons. | You can see *why*, and what couldn't be checked. |
-| 5. **Check the rulebook** | Is the creator SEBI-registered? Do they promise things SEBI rules warn about? | Each flag links to the official SEBI source. |
+| 5. **Check the rulebook** | Do they promise things SEBI rules warn about? Is a SEBI registration number quoted? | Each flag links to the official SEBI source. Quoted INA/INH numbers link to SEBI's own search. |
 | 6. **Download the report** | A source-cited report you can save as PDF, download, or share on WhatsApp. | Keep proof, and share it with family. |
 | 7. **Keep receipts** | Stock calls are re-checked against real prices after their deadline (the [Claim Ledger](docs/LEDGER.md)). Creator pages show track records and a red-flag timeline, and up to three creators can be compared. Checks are private by default: only creators on a reviewed public list get public pages ([ADR-020](docs/adr/020-private-by-default.md)). | Track records, not hype, and no single score that labels a person. |
 
@@ -51,7 +51,7 @@ flowchart LR
     W --> T[Speech to text<br/>Whisper on Groq]
     W --> LLM[LLM: Groq free tier<br/>gpt-oss 20b / 120b]
     W --> S[Search + safe page fetch]
-    W --> R[SEBI register +<br/>rulebook rules]
+    W --> R[SEBI rulebook rules]
     W --> DB
     W -->|stock calls| L[(DynamoDB<br/>Claim Ledger)]
     EB[EventBridge<br/>weekdays 17:00 IST] --> LJ[Ledger Lambda] -->|prices| L
@@ -133,7 +133,7 @@ about $0 when idle. Step by step, with a cost table: [docs/DEPLOY.md](docs/DEPLO
 | Structured output | Pydantic |
 | Speech to text | Whisper (`whisper-large-v3`) on Groq's free tier; Amazon Transcribe (hi-IN, en-IN) is supported where the AWS account allows it |
 | Search | Tavily + trafilatura (injection-safe page text) |
-| Regulatory | SEBI registered intermediaries list + curated SEBI rulebook sources |
+| Regulatory | Curated SEBI rulebook sources; registration is checked on SEBI's own website |
 | Storage | DynamoDB, S3 |
 | Tracing | Langfuse (optional): one trace per check with every step, AI call and retry; [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) |
 | Secrets | SSM Parameter Store (never in Terraform state or GitHub) |
@@ -157,7 +157,6 @@ offline regression baseline (rule-based mock, **not** model accuracy) is in
 | Verdict accuracy | 83% (macro-F1 0.80; weakest on "misleading", F1 0.47) |
 | Citation validity | 70% of supported/contradicted verdicts cite only the right kind of passage |
 | SEBI red-flag rules | F1 1.00 on 52 sentences (not a held-out set: the rules were fixed on it) |
-| SEBI registration lookup | Not measured |
 | p50 / p95 time per check | 9.9 s / 37.2 s (the slow tail is free-tier rate limiting) |
 | Cost per check | $0 on Groq's free tier (about 6,000 tokens and 4.6 AI calls per check) |
 

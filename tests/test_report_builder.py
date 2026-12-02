@@ -56,7 +56,7 @@ def test_flags_cite_official_sources_with_refs():
 def test_report_carries_notices_registration_and_metrics():
     report = build_report(completed_check())
     assert any("not financial advice" in n for n in report.notices)
-    assert report.registration_title == "Registration not checked"
+    assert report.registration_title == "Check registration on SEBI's website"
     assert report.creator == "@demo_finfluencer" and report.language == "Hinglish"
     assert report.metrics["Prompt versions"].startswith("concerns concerns-v1")
 
