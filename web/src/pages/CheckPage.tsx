@@ -7,6 +7,12 @@ import { ResultsView } from "../components/ResultsView";
 import { ErrorState, Spinner } from "../components/States";
 
 const POLL_MS = 1500;
+export const MAX_POLL_FAILURES = 5;
+
+/** Network drops, timeouts and server hiccups are worth retrying; 404 and 4xx are not. */
+export function isTransient(err: ApiError): boolean {
+  return err.status === 0 || err.status === 429 || err.status >= 500;
+}
 
 export function CheckPage() {
   const { id = "" } = useParams();
@@ -16,14 +22,23 @@ export function CheckPage() {
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
+    let failures = 0;
     const poll = async () => {
       try {
         const v = await api.getCheck(id);
         if (cancelled) return;
+        failures = 0;
         setView(v);
         if (!v.is_finished) timer = setTimeout(poll, POLL_MS);
       } catch (e) {
-        if (!cancelled) setError(e as ApiError);
+        if (cancelled) return;
+        const err = e as ApiError;
+        // A dropped or slow request should not freeze the progress page: try again a few times.
+        if (isTransient(err) && ++failures <= MAX_POLL_FAILURES) {
+          timer = setTimeout(poll, POLL_MS * failures);
+        } else {
+          setError(err);
+        }
       }
     };
     void poll();

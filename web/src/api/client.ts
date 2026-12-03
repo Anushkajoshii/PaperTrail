@@ -23,11 +23,18 @@ export class ApiError extends Error {
   }
 }
 
+/** A request that hangs is abandoned after this long, so polling can try again. */
+export const REQUEST_TIMEOUT_MS = 20_000;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
+  const signal = init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
-    res = await fetch(`${BASE}${path}`, init);
-  } catch {
+    res = await fetch(`${BASE}${path}`, { ...init, signal });
+  } catch (e) {
+    if (e instanceof DOMException && (e.name === "TimeoutError" || e.name === "AbortError")) {
+      throw new ApiError(0, "timeout", "PaperTrail took too long to answer. Please try again.");
+    }
     throw new ApiError(0, "network", "Could not reach PaperTrail. Check your connection and try again.");
   }
   if (!res.ok) {
