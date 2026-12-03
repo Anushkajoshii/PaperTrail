@@ -9,7 +9,7 @@ was paused so the web app can say so.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 from urllib.parse import urlparse
@@ -96,15 +96,19 @@ class BudgetedSearch:
     def remaining(self) -> int:
         return max(0, self.monthly_limit - self.counter.get(month_key(self._now())))
 
-    def search(self, query: str, *, max_results: int = 5) -> list[SearchResult]:
+    def search(
+        self, query: str, *, max_results: int = 5, include_domains: Sequence[str] | None = None
+    ) -> list[SearchResult]:
         key = month_key(self._now())
         if self.paused or self.counter.get(key) >= self.monthly_limit:
             if not self.paused:
                 log.warning("Live search paused: monthly limit of %d reached", self.monthly_limit)
             self.paused = True
-            return self.fallback.search(query, max_results=max_results)
+            return self.fallback.search(
+                query, max_results=max_results, include_domains=include_domains
+            )
         self.counter.add(key)
-        return self.live.search(query, max_results=max_results)
+        return self.live.search(query, max_results=max_results, include_domains=include_domains)
 
 
 def evidence_mode(search: SearchProvider) -> str:

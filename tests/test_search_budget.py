@@ -20,7 +20,7 @@ class Fake:
         self.name = name
         self.calls = 0
 
-    def search(self, query, *, max_results=5):
+    def search(self, query, *, max_results=5, include_domains=None):
         self.calls += 1
         return [SearchResult(url=f"https://{self.name}.example/x", title="t", snippet="s")]
 
