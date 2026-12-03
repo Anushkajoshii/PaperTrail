@@ -121,4 +121,17 @@ describe("LedgerPage", () => {
     expect(await screen.findByRole("link", { name: "@demo" })).toHaveAttribute("href", "/creators/demo");
     expect(screen.getByRole("heading", { name: "How a call is settled" })).toBeInTheDocument();
   });
+  it("shows labelled fictional examples while no calls are public", async () => {
+    mockFetch({
+      "GET /ledger": {
+        summary: { counts: { hit: 0, missed: 0, open: 0, no_data: 0 }, settled: 0, hit_share: null, entries: [] },
+        note: "",
+      },
+    });
+    renderWithProviders(<LedgerPage />, "/ledger");
+    expect(await screen.findByRole("heading", { name: /Examples: what tracked calls look like/ })).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Example stock calls (fictional)" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(list).queryAllByRole("link")).toHaveLength(0);
+  });
 });

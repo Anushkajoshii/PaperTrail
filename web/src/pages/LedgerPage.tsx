@@ -2,6 +2,7 @@ import { History } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ApiError, api } from "../api/client";
 import type { LedgerStatus, LedgerView } from "../api/types";
+import { LedgerExamples } from "../components/LedgerExamples";
 import { LEDGER_STATUS, LedgerList } from "../components/LedgerList";
 import { ErrorState, PageHeader, Spinner } from "../components/States";
 
@@ -55,9 +56,13 @@ export function LedgerPage() {
               </div>
             ))}
           </dl>
-          <div className="mt-6">
-            <LedgerList entries={data.summary.entries} showCreator />
-          </div>
+          {data.summary.entries.length === 0 ? (
+            <LedgerExamples />
+          ) : (
+            <div className="mt-6">
+              <LedgerList entries={data.summary.entries} showCreator />
+            </div>
+          )}
         </>
       )}
     </div>
