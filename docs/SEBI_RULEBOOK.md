@@ -33,7 +33,7 @@ Only SEBI or a court can decide whether a rule was broken.
 ### Specific stock recommendations without a confirmed SEBI registration
 
 - **What we look for:** A specific buy/sell recommendation or price target for a security.
-- **Why it matters:** SEBI requires anyone who publishes stock recommendations as a research analyst, including on the internet, to be registered (and anyone giving investment advice to be a registered investment adviser). We could not find this creator in our copy of SEBI's register. That is not proof they are unregistered: names can be written differently and our copy can be out of date.
+- **Why it matters:** SEBI requires anyone who publishes stock recommendations as a research analyst, including on the internet, to be registered (and anyone giving investment advice to be a registered investment adviser). PaperTrail does not check SEBI registration itself, so search this creator's name or registration number on SEBI's website.
 - **What you should know:** Before acting on a stock tip, look the person up on SEBI's register (https://www.sebi.gov.in/intermediaries.html). Registered research analysts have a number starting with INH, investment advisers with INA.
 - **Relevant provision:** Regulation 3(1), SEBI (Research Analysts) Regulations, 2014
 - **Official sources:** [SEBI (Research Analysts) Regulations, 2014](https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1785912002778.pdf), [SEBI (Investment Advisers) Regulations, 2013](https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1785912187595.pdf), [Details/clarifications on provisions related to association of persons regulated by the Board, MIIs, and their agents with persons engaged in prohibited activities](https://www.sebi.gov.in/legal/circulars/jan-2025/details-clarifications-on-provisions-related-to-association-of-persons-regulated-by-the-board-miis-and-their-agents-with-persons-engaged-in-prohibited-activities_91356.html)
@@ -41,7 +41,7 @@ Only SEBI or a court can decide whether a rule was broken.
 ### Claims of SEBI registration we could not confirm
 
 - **What we look for:** The speaker says they are SEBI-registered, but we could not confirm it.
-- **Why it matters:** SEBI has warned that some people falsely claim SEBI registration or show fake SEBI certificates, and advises checking registration on SEBI's website. We could not find this creator in our copy of SEBI's register. That is not proof they are unregistered: names can be written differently and our copy can be out of date.
+- **Why it matters:** SEBI has warned that some people falsely claim SEBI registration or show fake SEBI certificates, and advises checking registration on SEBI's website. PaperTrail does not check SEBI registration itself, so search this creator's name or registration number on SEBI's website.
 - **What you should know:** Search the name and registration number on SEBI's register (https://www.sebi.gov.in/intermediaries.html) and make sure they match the person you are dealing with.
 - **Official sources:** [Caution to public against Fraudulent / Manipulative activities on Social Media Platforms (SMPs) related to securities market](https://www.sebi.gov.in/sebi_data/attachdocs/may-2025/1746621138080.pdf), [SEBI cautions public to deal with only SEBI registered investment advisers and research analysts](https://www.sebi.gov.in/sebi_data/docfiles/34058_t.html)
 

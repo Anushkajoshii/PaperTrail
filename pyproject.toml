@@ -1,7 +1,7 @@
 [project]
 name = "papertrail"
 version = "0.1.0"
-description = "PaperTrail: evidence-backed fact-checking for Indian finance creators (finfluencers), with SEBI registration checks and a plain-language red-flag rulebook."
+description = "PaperTrail: evidence-backed fact-checking for Indian finance creators (finfluencers), with sourced verdicts and a plain-language SEBI red-flag rulebook."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Anushka Joshi" }]

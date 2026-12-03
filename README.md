@@ -4,9 +4,9 @@
 
 PaperTrail checks what Indian finance creators ("finfluencers") say. Upload a video, audio clip,
 post or article. PaperTrail pulls out every checkable claim, finds evidence for and against it,
-and gives a sourced verdict for each claim in plain language. It also checks whether the creator is
-registered with SEBI, and it flags statements that official SEBI rules and guidance treat as
-red flags, such as "guaranteed returns".
+and gives a sourced verdict for each claim in plain language. If a SEBI registration number is
+quoted, it links to SEBI's own search. It also flags statements that official SEBI rules and
+guidance treat as red flags, such as "guaranteed returns".
 
 > **Live demo:** [papertrail-aj.vercel.app](https://papertrail-aj.vercel.app) · API docs: [/api/docs](https://papertrail-aj.vercel.app/api/docs)
 > **Status:** Live, checked daily ([live check](.github/workflows/live-check.yml)).

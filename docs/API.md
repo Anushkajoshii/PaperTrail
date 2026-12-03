@@ -12,7 +12,7 @@ Fact-checking takes seconds to minutes, so the API never makes you wait on one r
 2. Poll `GET /checks/{id}` every couple of seconds. While it runs you get `status`,
    `status_detail` (e.g. "Looking for evidence (round 1)") and `progress_percent`.
 3. When `is_finished` is true, the response holds the full result: claims, evidence, verdicts,
-   rulebook flags, registration lookup, metrics and the standard notices.
+   rulebook flags, the registration note (quoted INA/INH numbers and a link to SEBI's search), metrics and the standard notices.
 
 A check either completes or fails as a whole. You never get partial verdicts.
 

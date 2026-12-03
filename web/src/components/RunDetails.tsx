@@ -5,7 +5,7 @@ type Metrics = CheckView["check"]["metrics"];
 const STEP_LABELS: Record<string, string> = {
   ingest: "Reading the content",
   extract: "Finding claims",
-  registration: "SEBI register",
+  registration: "Registration note",
   research: "Searching for evidence",
   judge: "Weighing evidence",
   rulebook: "SEBI rulebook",

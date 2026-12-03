@@ -434,7 +434,7 @@ def apply_rules(
 def rule_catalog() -> list[dict]:
     """Every rule with its explanation and sources, for the in-app SEBI rulebook page."""
     catalog = []
-    placeholder = RuleContext("", [], SebiRegistration(status=RegistrationStatus.NOT_FOUND))
+    placeholder = RuleContext("", [], SebiRegistration(status=RegistrationStatus.NOT_CHECKED))
     for rule in RULES:
         catalog.append(
             {
