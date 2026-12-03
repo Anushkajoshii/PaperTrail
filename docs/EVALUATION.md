@@ -110,6 +110,13 @@ uv run python -m papertrail.evaluation --split smoke --write-baseline evals/base
   **Eval (real model)** workflow. It never runs automatically, so it cannot spend money by
   surprise.
 
+## Live speed
+
+Speed is measured on the live site, not in the eval harness, because it depends on real search
+and free-tier rate limits. The latest run (10 real claims, 3 Dec 2026, live Tavily search):
+p50 11.6 s and p95 27.9 s end to end, all checks completed, no demo sources. Details per claim:
+[evals/reports/live-latency-2026-12-03.md](../evals/reports/live-latency-2026-12-03.md).
+
 ## Adding items
 
 Add to the YAML files, keep URLs on `.eval.test`, write a one-line `why`, and run `make test`.
