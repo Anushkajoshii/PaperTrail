@@ -1,10 +1,12 @@
+import { vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { Layout } from "../components/Layout";
 import { Term } from "../components/Term";
 import { GlossaryProvider } from "../lib/glossary";
-import { CheckPage } from "../pages/CheckPage";
+import { ApiError } from "../api/client";
+import { CheckPage, isTransient } from "../pages/CheckPage";
 import { NewCheck } from "../pages/NewCheck";
 import { fixtureCheck, mockFetch, renderWithProviders, viewOf } from "./utils";
 
@@ -55,6 +57,29 @@ describe("CheckPage", () => {
     );
     expect(await screen.findByText("This check could not be completed")).toBeInTheDocument();
     expect(screen.getByText("The content is empty")).toBeInTheDocument();
+  });
+  it("keeps polling after a dropped request instead of freezing on the progress screen", async () => {
+    let n = 0;
+    globalThis.fetch = vi.fn(async () => {
+      n += 1;
+      if (n === 1) throw new TypeError("Failed to fetch");
+      const failed = viewOf({ ...fixtureCheck, status: "failed", error: "Search timed out", verdicts: [] });
+      return new Response(JSON.stringify(failed), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as typeof fetch;
+    renderWithProviders(
+      <Routes>
+        <Route path="/checks/:id" element={<CheckPage />} />
+      </Routes>,
+      "/checks/chk_x",
+    );
+    expect(await screen.findByText("This check could not be completed", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(n).toBe(2);
+  });
+
+  it("treats only network, rate-limit and server errors as worth retrying", () => {
+    expect(isTransient(new ApiError(0, "timeout", ""))).toBe(true);
+    expect(isTransient(new ApiError(503, "error", ""))).toBe(true);
+    expect(isTransient(new ApiError(404, "not_found", ""))).toBe(false);
   });
 });
 
