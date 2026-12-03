@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Sequence
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -81,10 +82,32 @@ def is_excluded(url: str) -> bool:
     return any(domain == d or domain.endswith("." + d) for d in EXCLUDED_DOMAINS)
 
 
+# Searched first for price, return and market claims. Open web search is the fallback when
+# none of these has a result, so a weak comparison site is never the first choice.
+TRUSTED_FINANCE_DOMAINS: tuple[str, ...] = (
+    "nseindia.com",
+    "bseindia.com",
+    "niftyindices.com",
+    "moneycontrol.com",
+    "economictimes.indiatimes.com",
+    "livemint.com",
+    "business-standard.com",
+    "reuters.com",
+)
+
+
+def in_domains(url: str, domains: Sequence[str]) -> bool:
+    domain = registrable_domain(url)
+    host = url.split("/")[2] if "//" in url else url
+    return any(d in (domain, host) or host.endswith("." + d) for d in domains)
+
+
 class SearchProvider(Protocol):
     name: str
 
-    def search(self, query: str, *, max_results: int = 5) -> list[SearchResult]: ...
+    def search(
+        self, query: str, *, max_results: int = 5, include_domains: Sequence[str] | None = None
+    ) -> list[SearchResult]: ...
 
 
 # ------------------------------------------------------------------------------------------
@@ -139,18 +162,19 @@ class TavilySearch:
         self._client = client or httpx.Client(timeout=20.0)
         self._headers = {"Authorization": f"Bearer {api_key}"}
 
-    def search(self, query: str, *, max_results: int = 5) -> list[SearchResult]:
+    def search(
+        self, query: str, *, max_results: int = 5, include_domains: Sequence[str] | None = None
+    ) -> list[SearchResult]:
+        payload: dict = {
+            "query": query,
+            "max_results": max_results + 3,  # room for excluded domains
+            "search_depth": "basic",
+            "exclude_domains": sorted(EXCLUDED_DOMAINS),
+        }
+        if include_domains:
+            payload["include_domains"] = list(include_domains)
         try:
-            resp = self._client.post(
-                TAVILY_URL,
-                headers=self._headers,
-                json={
-                    "query": query,
-                    "max_results": max_results + 3,  # room for excluded domains
-                    "search_depth": "basic",
-                    "exclude_domains": sorted(EXCLUDED_DOMAINS),
-                },
-            )
+            resp = self._client.post(TAVILY_URL, headers=self._headers, json=payload)
             resp.raise_for_status()
             body = resp.json()
         except httpx.HTTPStatusError as exc:
@@ -185,7 +209,9 @@ class OfflineSearch:
 
     name = "offline"
 
-    def search(self, query: str, *, max_results: int = 5) -> list[SearchResult]:
+    def search(
+        self, query: str, *, max_results: int = 5, include_domains: Sequence[str] | None = None
+    ) -> list[SearchResult]:
         words = set(normalize_for_match(query).split())
         scored = []
         for entry in _offline_fixture():
@@ -202,6 +228,7 @@ class OfflineSearch:
                 score=hits / len(e["keywords"]),
             )
             for hits, e in scored
+            if not include_domains or in_domains(e["url"], include_domains)
         ]
         return _filter(results, max_results)
 

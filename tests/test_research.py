@@ -18,7 +18,7 @@ class FixedSearch:
     def __init__(self, results, fail=False):
         self.results, self.fail, self.queries = results, fail, []
 
-    def search(self, query, *, max_results=5):
+    def search(self, query, *, max_results=5, include_domains=None):
         self.queries.append(query)
         if self.fail:
             raise SearchError("quota exceeded")
@@ -101,3 +101,76 @@ def test_round_two_uses_broader_queries_and_keeps_round_one_results():
     )
     assert second.queries[-1] == "TATAMOTORS latest news"
     assert len({str(x.url) for x in second.candidates}) == len(second.candidates)
+
+
+class DomainAwareSearch:
+    """Returns trusted results only when asked for them, to test the fallback order."""
+
+    name = "domain-aware"
+
+    def __init__(self, trusted, open_results):
+        self.trusted, self.open_results, self.calls = trusted, open_results, []
+
+    def search(self, query, *, max_results=5, include_domains=None):
+        self.calls.append(include_domains)
+        return (self.trusted if include_domains else self.open_results)[:max_results]
+
+
+def _claim(claim_type):
+    from papertrail.models import Claim
+
+    return Claim(
+        id="clm_t1",
+        text="Infosys gave 40% returns in 2024.",
+        quote="Infosys ne 2024 mein 40% return diya",
+        claim_type=claim_type,
+        tickers=["INFY"],
+    )
+
+
+def test_price_claims_search_trusted_sites_first():
+    from papertrail.agent.research import search_trusted_first
+    from papertrail.models import ClaimType
+    from papertrail.tools.search import TRUSTED_FINANCE_DOMAINS, SearchResult
+
+    hit = SearchResult(url="https://www.moneycontrol.com/x", title="t", snippet="s")
+    weak = SearchResult(url="https://www.alphaspread.com/x", title="t", snippet="s")
+    search = DomainAwareSearch([hit], [weak])
+    assert search_trusted_first(search, _claim(ClaimType.PAST_PERFORMANCE), "q", 5) == [hit]
+    assert search.calls == [TRUSTED_FINANCE_DOMAINS]  # no open search needed
+
+
+def test_open_search_only_when_trusted_sites_find_nothing():
+    from papertrail.agent.research import search_trusted_first
+    from papertrail.models import ClaimType
+    from papertrail.tools.search import SearchResult
+
+    weak = SearchResult(url="https://www.alphaspread.com/x", title="t", snippet="s")
+    search = DomainAwareSearch([], [weak])
+    assert search_trusted_first(search, _claim(ClaimType.PAST_PERFORMANCE), "q", 5) == [weak]
+    assert search.calls[1] is None
+
+    promise = DomainAwareSearch([], [weak])
+    search_trusted_first(promise, _claim(ClaimType.RETURN_PROMISE), "q", 5)
+    assert promise.calls == [None]  # not a price claim: open search straight away
+
+
+def test_tavily_sends_include_domains():
+    import httpx
+
+    from papertrail.tools.search import TavilySearch
+
+    sent = {}
+
+    def handler(request):
+        import json
+
+        sent.update(json.loads(request.content))
+        return httpx.Response(200, json={"results": []})
+
+    tavily = TavilySearch("k", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    tavily.search("q", include_domains=["nseindia.com"])
+    assert sent["include_domains"] == ["nseindia.com"]
+    sent.clear()
+    tavily.search("q")
+    assert "include_domains" not in sent

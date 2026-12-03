@@ -27,7 +27,7 @@ guidance treat as red flags, such as "guaranteed returns".
 |---|---|---|
 | 1. **Listen** | Turns the video or audio into text (Hindi, English, Hinglish). | You don't have to rewatch a 20-minute video. |
 | 2. **Find claims** | Picks out statements that can be checked, e.g. *"This stock gave 300% in a year."* | Opinions are left alone. Only facts get checked. |
-| 3. **Gather evidence** | Searches trustworthy sources and rates each one for reliability, recency and relevance. | You see *where* the answer comes from. |
+| 3. **Gather evidence** | For prices and returns, searches NSE, BSE, Moneycontrol, Economic Times, Mint, Business Standard and Reuters first, and the open web only if they have nothing. Rates each source for reliability, recency and relevance. | You see *where* the answer comes from. |
 | 4. **Give a verdict** | Each claim is marked **Supported**, **Contradicted**, **Misleading** or **Not verifiable**, with reasons. | You can see *why*, and what couldn't be checked. |
 | 5. **Check the rulebook** | Do they promise things SEBI rules warn about? Is a SEBI registration number quoted? | Each flag links to the official SEBI source. Quoted INA/INH numbers link to SEBI's own search. |
 | 6. **Download the report** | A source-cited report you can save as PDF, download, or share on WhatsApp. | Keep proof, and share it with family. |

@@ -14,11 +14,17 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from papertrail.agent.judge import EvidenceCandidate
-from papertrail.models import Claim
+from papertrail.models import Claim, ClaimType
 from papertrail.observability.tracing import span
 from papertrail.text import normalize_for_match
 from papertrail.tools.fetch import FetchError, PageFetcher
-from papertrail.tools.search import SearchError, SearchProvider, SearchResult, build_queries
+from papertrail.tools.search import (
+    TRUSTED_FINANCE_DOMAINS,
+    SearchError,
+    SearchProvider,
+    SearchResult,
+    build_queries,
+)
 from papertrail.tools.source_quality import (
     assess_source,
     best_passages,
@@ -52,6 +58,28 @@ class ResearchResult:
     @property
     def has_enough(self) -> bool:
         return any(c.quality.relevance >= ENOUGH_RELEVANCE for c in self.candidates)
+
+
+# Claims about prices, returns and market data: search trusted finance sites first.
+TRUSTED_FIRST = {
+    ClaimType.PAST_PERFORMANCE,
+    ClaimType.STOCK_CALL,
+    ClaimType.MARKET_FACT,
+    ClaimType.COMPANY_FACT,
+}
+
+
+def search_trusted_first(
+    search: SearchProvider, claim: Claim, query: str, max_results: int
+) -> list[SearchResult]:
+    """Trusted finance sites first for price and return claims; open search only if empty."""
+    if claim.claim_type in TRUSTED_FIRST:
+        trusted = search.search(
+            query, max_results=max_results, include_domains=TRUSTED_FINANCE_DOMAINS
+        )
+        if trusted:
+            return trusted
+    return search.search(query, max_results=max_results)
 
 
 def queries_for_round(claim: Claim, round_no: int, creator_name: str | None = None) -> list[str]:
@@ -105,7 +133,7 @@ def research_claim(
         out.queries.append(query)
         try:
             with span("search", input={"query": query}, metadata={"round": round_no}) as sp:
-                results = deps.search.search(query, max_results=deps.max_results)
+                results = search_trusted_first(deps.search, claim, query, deps.max_results)
                 if sp is not None:
                     sp.output = [{"title": r.title, "url": str(r.url)} for r in results]
         except SearchError as exc:
