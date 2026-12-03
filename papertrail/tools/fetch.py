@@ -113,7 +113,19 @@ class PageFetcher:
     # -- HTTP --------------------------------------------------------------------------------
 
     def _get(self, url: str) -> tuple[str, str, bytes]:
-        """GET with manual, re-validated redirects and a byte cap. Returns (url, type, body)."""
+        """GET with manual, re-validated redirects and a byte cap. Returns (url, type, body).
+
+        Network errors (timeouts, resets) become FetchError, so one slow site is skipped
+        instead of failing the whole check.
+        """
+        try:
+            return self._get_unchecked(url)
+        except httpx.TimeoutException as exc:
+            raise FetchError(f"Timed out reading {url}") from exc
+        except httpx.HTTPError as exc:
+            raise FetchError(f"Could not read {url} ({type(exc).__name__})") from exc
+
+    def _get_unchecked(self, url: str) -> tuple[str, str, bytes]:
         for _ in range(MAX_REDIRECTS + 1):
             validate_url(url, self._resolver)
             with self._client.stream(
