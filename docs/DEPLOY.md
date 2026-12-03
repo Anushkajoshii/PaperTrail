@@ -39,7 +39,8 @@ account can't be billed unless you choose to upgrade. Estimated monthly use for 
 | CloudWatch Logs | Logs kept 14 days | ~$0.01 |
 | SSM Parameter Store | Encrypted keys (standard tier) | $0 |
 | AWS Budgets | Email alerts | $0 (first two budgets) |
-| Groq | AI models | $0 (free tier) |
+| Groq | AI models and speech to text | $0 (free tier) |
+| Tavily | Live web search | $0 (free tier: 1,000 searches a month; PaperTrail pauses live search at 900) |
 
 Nothing runs all the time (no servers, NAT gateways or load balancers), so idle cost stays near
 zero. API Gateway throttling (10 requests a second) and a worker concurrency of 2 cap the worst

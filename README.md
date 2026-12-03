@@ -17,9 +17,9 @@ guidance treat as red flags, such as "guaranteed returns".
 
 ---
 
-![PaperTrail demo: paste a Hinglish finfluencer post, watch the check run, get claim-by-claim verdicts with sources, SEBI red flags and the creator's track record](docs/screenshots/demo.gif)
+![PaperTrail demo: paste a Hinglish post claiming the Sensex crossed 80,000 in 2023, watch the check run, and get a Contradicted verdict backed by Moneycontrol and Mint, plus SEBI red flags for a guaranteed-returns promise](docs/screenshots/demo.gif)
 
-*Recorded on the live site before live web search was switched on, so the evidence shown comes from the labelled demo set. The live site now searches the web (Tavily).*
+*Recorded on the live site on 3 Dec 2026 with live web search. The wait while the check runs is sped up; this check took about 19 seconds.*
 
 ## What it does, in plain English
 
@@ -140,9 +140,9 @@ about $0 when idle. Step by step, with a cost table: [docs/DEPLOY.md](docs/DEPLO
 
 ## Results
 
-*Numbers appear here only once measured. Speed and cost below come from the live deployment on
-27 Nov 2026 (10 real checks of the sample posts in English, Hinglish and Hindi, two at a time, AI
-from Groq's free tier). Accuracy comes from the golden set v2 (95 verdicts, 55 claims in 20
+*Numbers appear here only once measured. Speed and cost below come from the live site on
+3 Dec 2026 (10 real claims checked one after another, live Tavily search, AI from Groq's free
+tier; [evals/reports/live-latency-2026-12-03.md](evals/reports/live-latency-2026-12-03.md)). Accuracy comes from the golden set v2 (95 verdicts, 55 claims in 20
 transcripts, English, Hindi and Hinglish) with `openai/gpt-oss-120b`, the judge used in
 production. It is a small set written by one person, so treat the numbers as indicative.*
 How we evaluate, and what every metric means: [docs/EVALUATION.md](docs/EVALUATION.md). The
@@ -156,8 +156,8 @@ offline regression baseline (rule-based mock, **not** model accuracy) is in
 | Verdict accuracy | 83% (macro-F1 0.80; weakest on "misleading", F1 0.47) |
 | Citation validity | 70% of supported/contradicted verdicts cite only the right kind of passage |
 | SEBI red-flag rules | F1 1.00 on 52 sentences (not a held-out set: the rules were fixed on it) |
-| p50 / p95 time per check | 9.9 s / 37.2 s (the slow tail is free-tier rate limiting) |
-| Cost per check | $0 on Groq's free tier (about 6,000 tokens and 4.6 AI calls per check) |
+| p50 / p95 time per check | 11.6 s / 27.9 s end to end with live web search (server time 7.5 s / 24.6 s; the slow tail is a slow source page) |
+| Cost per check | $0: Groq's free tier (about 4,500 tokens and 3 AI calls for a one-claim check) and Tavily's free tier (1,000 searches a month; live search pauses at 900) |
 
 ## Known limitations
 
