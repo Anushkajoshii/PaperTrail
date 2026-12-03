@@ -11,7 +11,7 @@ at the end of every report:
 | Field | Meaning |
 |---|---|
 | `duration_ms` | Total time from start to finish |
-| `step_ms` | Time spent in each agent step: reading, finding claims, SEBI register, evidence search, weighing evidence, rulebook |
+| `step_ms` | Time spent in each agent step: reading, finding claims, registration note, evidence search, weighing evidence, rulebook |
 | `llm_calls`, `total_tokens` | How many AI calls were made and how much text they processed |
 | `llm_provider`, `models` | Which AI was used, and which model did each step |
 | `cost_usd` | Estimated cost from list prices. Free-tier providers (Groq, Ollama, mock) are shown as **$0 (free tier)** |

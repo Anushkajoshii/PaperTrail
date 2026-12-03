@@ -37,7 +37,7 @@ const FEATURES = [
   {
     icon: Scale,
     title: "Fair to creators",
-    body: "Verdicts are about claims, never people. 'Not found in SEBI's register' is never treated as proof of anything, and AI observations are always labelled as such.",
+    body: "Verdicts are about claims, never people. A missing or unconfirmed SEBI registration is never treated as proof of anything, and AI observations are always labelled as such.",
   },
   {
     icon: Lock,

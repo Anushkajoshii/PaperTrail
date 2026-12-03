@@ -200,9 +200,9 @@ export function NewCheck() {
             <label htmlFor="name" className="text-sm text-slate-600">
               {t("form.name")}
             </label>
-            <input id="name" className="input mt-2" placeholder="As shown on SEBI's register" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} />
+            <input id="name" className="input mt-2" placeholder="As they use it publicly" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} />
             <p className="mt-1.5 text-xs text-slate-500">
-              Helps match the <Term term="Research Analyst">SEBI register</Term>.
+              Shown on the report. To check <Term term="Research Analyst">SEBI registration</Term>, search the name on SEBI's website.
             </p>
           </div>
           <div>
