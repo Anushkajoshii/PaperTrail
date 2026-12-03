@@ -15,7 +15,7 @@ import time
 from collections import defaultdict, deque
 from functools import lru_cache
 from pathlib import Path, PurePath
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import yaml
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
@@ -67,7 +67,9 @@ from papertrail.store import (
 from papertrail.store.checks import normalize_handle
 from papertrail.store.uploads import UploadStorage
 from papertrail.tools.transcribe import SUPPORTED_MEDIA
-from papertrail.worker import DepsFactory, default_deps_factory, process_check
+
+if TYPE_CHECKING:
+    from papertrail.worker import DepsFactory
 
 log = logging.getLogger("papertrail.api")
 
@@ -132,7 +134,12 @@ def create_app(
     uploads = uploads or get_upload_storage(s)
     if queue is None:
         queue = get_job_queue(s)
-    make_deps = make_deps or default_deps_factory(s, uploads)
+    if queue is None and make_deps is None:
+        # Inline mode only (local dev): the API runs the agent itself. In production the API
+        # just queues jobs, so it never imports the agent, which keeps Lambda cold starts short.
+        from papertrail.worker import default_deps_factory
+
+        make_deps = default_deps_factory(s, uploads)
     ledger = ledger or get_ledger_store(s)
     limiter = RateLimiter(s.rate_limit_per_minute)
     public = Visibility(load_public_creators(s.public_creators_file))
@@ -197,6 +204,8 @@ def create_app(
         if queue is not None:
             queue.enqueue(check.id)
         else:  # inline mode: run after the response is sent
+            from papertrail.worker import process_check
+
             background.add_task(process_check, check.id, store, make_deps, ledger)
         return CheckAccepted(
             id=check.id,
