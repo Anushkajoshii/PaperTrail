@@ -126,13 +126,14 @@ resource "aws_lambda_permission" "apigw" {
   source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/*/*"
 }
 
-# Warm-up: one no-op invocation every 10 minutes, 08:30–20:20 IST (03:00–14:50 UTC), Monday to
-# Friday, so visitors rarely hit a cold start. About 1,600 invocations a month: within the free
-# tier.
+# Warm-up: one no-op invocation every 5 minutes, 08:30–20:25 IST (03:00–14:55 UTC), every day,
+# so visitors rarely hit a cold start. Logs showed Lambda reclaiming idle API instances in under
+# 10 minutes, so a 10-minute ping only ever woke fresh instances. About 4,300 invocations a
+# month: well within the free tier.
 resource "aws_cloudwatch_event_rule" "api_warmup" {
   name                = "${local.name}-api-warmup"
-  description         = "Keep one API instance warm during Indian working hours"
-  schedule_expression = "cron(0/10 3-14 ? * MON-FRI *)"
+  description         = "Keep one API instance warm during Indian daytime"
+  schedule_expression = "cron(0/5 3-14 * * ? *)"
 }
 
 resource "aws_cloudwatch_event_target" "api_warmup" {
