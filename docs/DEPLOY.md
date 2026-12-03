@@ -139,3 +139,25 @@ The public address is **https://papertrail-aj.vercel.app**. Vercel's free tier s
 app as static files, so the first page loads without waiting for a Lambda cold start, and
 `vercel.json` rewrites `/api/*` to the API Gateway URL. The app calls `/api` on its own origin,
 so no CORS setup is needed. The API Gateway URL keeps working as well.
+
+## Cold starts
+
+The web app is static on Vercel, so the home page loads in about 0.24 s from Vercel's cache. Only
+the first API call after an idle spell can be slow, because AWS Lambda starts a new instance of
+the API (3.5–5.3 s for this container image).
+
+A scheduled no-op call keeps one API instance warm from 08:30 to 20:25 IST, every day
+(`aws_cloudwatch_event_rule.api_warmup`). Measured on 3 Dec 2026 from the Lambda logs and the
+public URL:
+
+| | Before | After |
+|---|---|---|
+| Warm-up schedule | Every 10 minutes, weekdays | Every 5 minutes, every day |
+| Pings that found a warm instance | 0 of 16 (Lambda reclaimed idle instances in under 10 minutes) | 7 of 7 (one instance served them all) |
+| First API call through papertrail-aj.vercel.app | 5.1 s | 0.97 s |
+| Later API calls | 0.4–0.8 s | 0.5–0.6 s |
+| API start-up imports (local, production mode) | 706 ms | 492 ms (the API no longer loads the agent) |
+
+Lambda does not promise how long an idle instance lives, so an occasional cold start can still
+happen, especially outside the warm-up hours. Provisioned concurrency would remove them but
+costs money, so it is not used.
