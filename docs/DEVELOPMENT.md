@@ -34,7 +34,7 @@ papertrail/
     graph.py        #   LangGraph agent: ingest..rulebook, evidence loop, step guard
     run.py          #   CLI: full check with a readable report (make demo)
   tools/
-    transcribe.py   #   Amazon Transcribe (en-IN/hi-IN) + .srt/.vtt/.txt files
+    transcribe.py   #   Whisper on Groq (default); Amazon Transcribe where the account allows it; .srt/.vtt/.txt files
     search.py       #   Tavily live search + offline demo fixture; social media excluded
     fetch.py        #   Safe page fetch: SSRF guard, limits, robots.txt, readable text
     untrusted.py    #   Prompt-injection sanitising and data-tag wrapping

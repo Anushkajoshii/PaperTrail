@@ -27,3 +27,28 @@ and AI from Groq's free tier (gpt-oss-20b to extract, gpt-oss-120b to judge). De
 | TCS reported a net profit of over 12,000 crore in Q2 FY25. | supported | 10.2 | 7.4 | 1 | economictimes.indiatimes.com, bseindia.com, moneycontrol.com |
 | Zomato stock doubled in 2024. | supported | 12.0 | 9.3 | 1 | livemint.com, moneycontrol.com |
 | RBI cut the repo rate to 6.25% in February 2025. | supported | 12.2 | 9.1 | 1 | economictimes.indiatimes.com, business-standard.com, livemint.com |
+
+## Four-claim post, 7 Dec 2026
+
+The same setup, with one Hinglish post holding four claims (three facts and a return promise),
+checked 5 times one after another:
+
+> Tata Motors ne pichle saal 300% return diya. Sensex ne 2023 mein 80,000 cross kiya tha. RBI ne February 2025 mein repo rate 6.25% kar diya. Mere Telegram group mein guaranteed 5% har mahine milega.
+
+| | p50 | p95 | max |
+|---|---|---|---|
+| End to end | 59.7 s | 69.9 s | 70.4 s |
+| Server | 56.1 s | 62.5 s | 63.8 s |
+
+- 5 of 5 completed with live sources; about 11,776 tokens and 6 AI calls per check.
+- Most of the time is the judge step. Four claims need more tokens than Groq's free tier allows
+  per minute (8,000), so the judge waits for the limit to reset. A paid tier or a smaller judge
+  model would cut this; the free tier is a deliberate choice (zero cost).
+
+| Run | End to end (s) | Server (s) | Research (s) | Judge (s) | Rulebook (s) | Verdicts |
+|---|---|---|---|---|---|---|
+| 1 | 70.4 | 57.4 | 29.2 | 16.6 | 10.7 | contradicted, contradicted, supported, misleading |
+| 2 | 67.8 | 63.8 | 7.4 | 51.9 | 3.5 | contradicted, contradicted, supported, misleading |
+| 3 | 55.5 | 52.8 | 10.3 | 32.8 | 8.7 | contradicted, contradicted, supported, contradicted |
+| 4 | 57.3 | 55.3 | 7.1 | 39.9 | 7.7 | contradicted, contradicted, supported, misleading |
+| 5 | 59.7 | 56.1 | 9.8 | 34.3 | 10.7 | contradicted, contradicted, supported, misleading |

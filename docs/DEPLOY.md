@@ -1,24 +1,30 @@
 # Deploying PaperTrail to AWS
 
-PaperTrail runs on AWS as two Lambda functions behind one URL. Everything is pay-per-use, so an
-idle deployment costs close to nothing, and the free Groq tier provides the AI.
+The web app is served by Vercel, which forwards `/api` to the backend on AWS: three Lambda
+functions (API, worker, ledger). Everything is pay-per-use, so an idle deployment costs close to
+nothing, and free tiers (Groq, Tavily, Alpha Vantage) provide the AI, search and prices.
 
 ```mermaid
 flowchart LR
-    B[Browser] -->|"/ (web app) and /api"| G[API Gateway<br/>HTTP API, throttled]
-    G --> A[API Lambda<br/>FastAPI + built React app]
+    B[Browser] --> V[Vercel<br/>React app, static]
+    V -->|"/api/* rewrite"| G[API Gateway<br/>HTTP API, throttled]
+    G --> A[API Lambda<br/>FastAPI]
+    WU[EventBridge<br/>every 5 min, IST daytime] -->|warm-up| A
     A -->|save check| D[(DynamoDB<br/>checks, TTL 180 days)]
     A -->|upload| S3[(S3<br/>uploads, deleted after 7 days)]
     A -->|queue job| Q[[SQS jobs]]
     Q -->|1 message = 1 check| W[Worker Lambda<br/>LangGraph agent]
     Q -.->|after 3 failures| DLQ[[Dead-letter queue]]
     EB[EventBridge<br/>weekdays 17:00 IST] --> L[Ledger Lambda<br/>settles stock calls] --> LT[(DynamoDB<br/>ledger)]
+    L --> AV[Alpha Vantage<br/>prices]
     W -->|stock calls| LT
     W --> D
     W --> LLM[Groq free tier<br/>gpt-oss models]
     W --> T[Whisper on Groq]
-    SSM[(SSM Parameter Store<br/>encrypted keys)] -.-> A & W
-    GH[GitHub Actions] -->|OIDC, no stored keys| ECR[(ECR image)] --> A & W
+    W --> S[Tavily search, trusted<br/>finance sites first<br/>+ safe page fetch]
+    S <-->|monthly budget| UT[(DynamoDB<br/>search usage)]
+    SSM[(SSM Parameter Store<br/>encrypted keys)] -.-> A & W & L
+    GH[GitHub Actions] -->|OIDC, no stored keys| ECR[(ECR image)] --> A & W & L
 ```
 
 ## What it costs

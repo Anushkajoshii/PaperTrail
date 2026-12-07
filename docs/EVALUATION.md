@@ -114,7 +114,9 @@ uv run python -m papertrail.evaluation --split smoke --write-baseline evals/base
 
 Speed is measured on the live site, not in the eval harness, because it depends on real search
 and free-tier rate limits. The latest run (10 real claims, 3 Dec 2026, live Tavily search):
-p50 11.6 s and p95 27.9 s end to end, all checks completed, no demo sources. Details per claim:
+p50 11.6 s and p95 27.9 s end to end, all checks completed, no demo sources. A four-claim
+Hinglish post (5 runs, 7 Dec 2026) takes p50 59.7 s and p95 69.9 s: the judge step waits on
+Groq's free-tier token-per-minute limit. Details:
 [evals/reports/live-latency-2026-12-03.md](../evals/reports/live-latency-2026-12-03.md).
 
 ## Adding items
