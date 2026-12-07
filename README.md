@@ -39,9 +39,11 @@ A full glossary lives in [docs/PLAIN_ENGLISH.md](docs/PLAIN_ENGLISH.md).
 
 ```mermaid
 flowchart LR
-    U[Browser<br/>React app] -->|"/ and /api"| G[API Gateway<br/>HTTP API, throttled]
+    U[Browser] --> V[Vercel<br/>React app, static]
+    V -->|"/api/* rewrite"| G[API Gateway<br/>HTTP API, throttled]
     A2[AI assistants<br/>via MCP server] -->|tools| G
-    G --> API[API Lambda<br/>FastAPI + web app]
+    G --> API[API Lambda<br/>FastAPI]
+    WU[EventBridge<br/>every 5 min, IST daytime] -->|warm-up| API
     API -->|upload| S3[(S3<br/>uploads, 7 days)]
     API -->|save| DB[(DynamoDB<br/>checks, 180 days)]
     API -->|queue job| Q[[SQS]]
@@ -49,11 +51,12 @@ flowchart LR
     Q -.->|3 failures| DLQ[[Dead-letter queue]]
     W --> T[Speech to text<br/>Whisper on Groq]
     W --> LLM[LLM: Groq free tier<br/>gpt-oss 20b / 120b]
-    W --> S[Search + safe page fetch]
+    W --> S[Tavily search, trusted<br/>finance sites first<br/>+ safe page fetch]
+    S <-->|monthly budget| UT[(DynamoDB<br/>search usage)]
     W --> R[SEBI rulebook rules]
     W --> DB
     W -->|stock calls| L[(DynamoDB<br/>Claim Ledger)]
-    EB[EventBridge<br/>weekdays 17:00 IST] --> LJ[Ledger Lambda] -->|prices| L
+    EB[EventBridge<br/>weekdays 17:00 IST] --> LJ[Ledger Lambda] -->|Alpha Vantage prices| L
     SSM[(SSM Parameter Store<br/>encrypted keys)] -.-> API & W & LJ
     W -.->|traces| LF[Langfuse<br/>optional]
 ```
@@ -141,8 +144,9 @@ about $0 when idle. Step by step, with a cost table: [docs/DEPLOY.md](docs/DEPLO
 ## Results
 
 *Numbers appear here only once measured. Speed and cost below come from the live site on
-3 Dec 2026 (10 real claims checked one after another, live Tavily search, AI from Groq's free
-tier; [evals/reports/live-latency-2026-12-03.md](evals/reports/live-latency-2026-12-03.md)). Accuracy comes from the golden set v2 (95 verdicts, 55 claims in 20
+3 and 7 Dec 2026 (10 one-claim posts and 5 runs of a four-claim Hinglish post, checked one
+after another, live Tavily search, AI from Groq's free tier;
+[evals/reports/live-latency-2026-12-03.md](evals/reports/live-latency-2026-12-03.md)). Accuracy comes from the golden set v2 (95 verdicts, 55 claims in 20
 transcripts, English, Hindi and Hinglish) with `openai/gpt-oss-120b`, the judge used in
 production. It is a small set written by one person, so treat the numbers as indicative.*
 How we evaluate, and what every metric means: [docs/EVALUATION.md](docs/EVALUATION.md). The
@@ -156,8 +160,9 @@ offline regression baseline (rule-based mock, **not** model accuracy) is in
 | Verdict accuracy | 83% (macro-F1 0.80; weakest on "misleading", F1 0.47) |
 | Citation validity | 70% of supported/contradicted verdicts cite only the right kind of passage |
 | SEBI red-flag rules | F1 1.00 on 52 sentences (not a held-out set: the rules were fixed on it) |
-| p50 / p95 time per check | 11.6 s / 27.9 s end to end with live web search (server time 7.5 s / 24.6 s; the slow tail is a slow source page) |
-| Cost per check | $0: Groq's free tier (about 4,500 tokens and 3 AI calls for a one-claim check) and Tavily's free tier (1,000 searches a month; live search pauses at 900) |
+| p50 / p95 time, one-claim post | 11.6 s / 27.9 s end to end with live web search (the slow tail is a slow source page) |
+| p50 / p95 time, four-claim post | 59.7 s / 69.9 s end to end (most of it is the judge waiting on Groq's free-tier limit of 8,000 tokens a minute) |
+| Cost per check | $0: Groq's free tier (about 4,500 tokens and 3 AI calls for a one-claim post, 11,800 and 6 for a four-claim post) and Tavily's free tier (1,000 searches a month; live search pauses at 900) |
 
 ## Known limitations
 
